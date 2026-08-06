@@ -625,11 +625,165 @@
         </div>
       </div>
 
+      <!-- ---------- Wells para TVP ---------- -->
+      <div class="score" id="wells-tvp">
+        <h2>Wells — TVP</h2>
+        <p class="subtitulo">Probabilidad clínica de trombosis venosa profunda. Marca los criterios presentes. Ojo: un ítem <strong>resta</strong> puntos.</p>
+
+        <button class="criterio" data-wtvp-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Cáncer activo</span>
+            <span class="nota-criterio">Tratamiento actual, en los últimos 6 meses o paliativo.</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-wtvp-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Parálisis, paresia o inmovilización con yeso</span>
+            <span class="nota-criterio">De las extremidades inferiores.</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-wtvp-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Encamamiento ≥ 3 días o cirugía mayor &lt; 12 semanas</span>
+            <span class="nota-criterio">Cirugía con anestesia general o regional.</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-wtvp-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Dolor localizado en el trayecto venoso profundo</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-wtvp-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Tumefacción de toda la pierna</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-wtvp-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Perímetro de pantorrilla &gt; 3 cm respecto a la otra</span>
+            <span class="nota-criterio">Medido 10 cm por debajo de la tuberosidad tibial.</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-wtvp-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Edema con fóvea en la pierna sintomática</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-wtvp-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Venas colaterales superficiales no varicosas</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-wtvp-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">TVP previa documentada</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-wtvp-pts="-2">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Diagnóstico alternativo al menos tan probable como TVP</span></span>
+          <span class="puntos-criterio">−2</span>
+        </button>
+
+        <div class="resultado riesgo-bajo" id="wtvp-resultado">
+          <p class="puntos">0 puntos</p>
+          <p class="interpretacion">TVP improbable</p>
+          <p class="detalle">Probabilidad baja (prevalencia ~5 %).</p>
+        </div>
+
+        <button class="btn-borrar" id="wtvp-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Wells PS, et al. <em>Lancet</em> 1997;
+          versión modificada (incluye TVP previa) en <em>N Engl J Med</em> 2003;349:1227–1235.
+          Prevalencias orientativas de las cohortes de validación.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+
+      <!-- ---------- Wells para TEP ---------- -->
+      <div class="score" id="wells-tep">
+        <h2>Wells — TEP</h2>
+        <p class="subtitulo">Probabilidad clínica de tromboembolismo pulmonar. Cada criterio tiene su propio peso.</p>
+
+        <button class="criterio" data-wtep-pts="3">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Signos y síntomas clínicos de TVP</span>
+            <span class="nota-criterio">Tumefacción de pierna y dolor a la palpación.</span></span>
+          <span class="puntos-criterio">+3</span>
+        </button>
+
+        <button class="criterio" data-wtep-pts="3">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">TEP es el diagnóstico más probable o igual de probable</span>
+            <span class="nota-criterio">Un diagnóstico alternativo es menos probable que el TEP.</span></span>
+          <span class="puntos-criterio">+3</span>
+        </button>
+
+        <button class="criterio" data-wtep-pts="1.5">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Frecuencia cardiaca &gt; 100 lpm</span></span>
+          <span class="puntos-criterio">+1,5</span>
+        </button>
+
+        <button class="criterio" data-wtep-pts="1.5">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Inmovilización ≥ 3 días o cirugía en 4 semanas</span></span>
+          <span class="puntos-criterio">+1,5</span>
+        </button>
+
+        <button class="criterio" data-wtep-pts="1.5">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">TVP o TEP previa objetivada</span></span>
+          <span class="puntos-criterio">+1,5</span>
+        </button>
+
+        <button class="criterio" data-wtep-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Hemoptisis</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-wtep-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Malignidad</span>
+            <span class="nota-criterio">Tratamiento en los últimos 6 meses o paliativo.</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <div class="resultado riesgo-bajo" id="wtep-resultado">
+          <p class="puntos">0 puntos</p>
+          <p class="interpretacion">TEP improbable</p>
+          <p class="detalle">Probabilidad baja (prevalencia ~1,3–3,6 %).</p>
+        </div>
+
+        <button class="btn-borrar" id="wtep-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Wells PS, et al. <em>Thromb Haemost</em>
+          2000;83:416–420 (validada en <em>Ann Intern Med</em> 2001). Prevalencias
+          orientativas de las cohortes de validación.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+
       <!-- Scores aún pendientes en esta área -->
       <div class="proximamente" style="margin-top:18px;">
         <h2>Pendientes en esta área</h2>
         <ul>
-          <li>Wells — probabilidad de TVP / TEP.</li>
           <li>Padua — riesgo de ETV en el paciente médico ingresado.</li>
         </ul>
       </div>
@@ -936,6 +1090,98 @@
       chvSexoBotones.forEach(b => b.classList.remove('marcado'));
       chvCriterios.forEach(c => c.classList.remove('marcado'));
       actualizarChv();
+    });
+
+    /* ===================== Utilidad ===================== */
+    // Formatea un número con coma decimal (español); enteros sin decimales.
+    function formatoNumero(n) {
+      return Number.isInteger(n) ? String(n) : String(n).replace('.', ',');
+    }
+
+    // Devuelve "1 punto" / "N puntos" con la concordancia correcta.
+    function etiquetaPuntos(n) {
+      return formatoNumero(n) + (n === 1 ? ' punto' : ' puntos');
+    }
+
+    // Suma los puntos de los criterios marcados dentro de un contenedor.
+    // Redondea a 1 decimal para evitar errores de coma flotante (los 1,5).
+    function sumarCriterios(criterios, atributo) {
+      let total = 0;
+      criterios.forEach(function (c) {
+        if (c.classList.contains('marcado')) total += parseFloat(c.dataset[atributo]);
+      });
+      return Math.round(total * 10) / 10;
+    }
+
+    /* ===================== Wells — TVP ===================== */
+    // Suma −2 a 9. Se muestran los dos modelos: dos niveles (probable/improbable)
+    // y tres niveles (baja/moderada/alta con prevalencia orientativa).
+    const wtvpCriterios = document.querySelectorAll('#wells-tvp [data-wtvp-pts]');
+    const wtvpResultado = document.getElementById('wtvp-resultado');
+    const wtvpBorrar = document.getElementById('wtvp-borrar');
+
+    function actualizarWtvp() {
+      const total = sumarCriterios(wtvpCriterios, 'wtvpPts');
+
+      // Dos niveles (uso con dímero-D): ≥ 2 → probable
+      const dosNiveles = total >= 2 ? 'TVP probable' : 'TVP improbable';
+
+      // Tres niveles: ≤ 0 baja · 1–2 moderada · ≥ 3 alta
+      let banda, categoria;
+      if (total <= 0)      { banda = 'riesgo-bajo';  categoria = 'Probabilidad baja (prevalencia ~5 %).'; }
+      else if (total <= 2) { banda = 'riesgo-medio'; categoria = 'Probabilidad moderada (prevalencia ~17 %).'; }
+      else                 { banda = 'riesgo-alto';  categoria = 'Probabilidad alta (prevalencia ~53 %).'; }
+
+      wtvpResultado.className = 'resultado ' + banda;
+      wtvpResultado.querySelector('.puntos').textContent = etiquetaPuntos(total);
+      wtvpResultado.querySelector('.interpretacion').textContent = dosNiveles;
+      wtvpResultado.querySelector('.detalle').textContent = categoria;
+    }
+
+    wtvpCriterios.forEach(function (criterio) {
+      criterio.addEventListener('click', function () {
+        criterio.classList.toggle('marcado');
+        actualizarWtvp();
+      });
+    });
+    wtvpBorrar.addEventListener('click', function () {
+      wtvpCriterios.forEach(c => c.classList.remove('marcado'));
+      actualizarWtvp();
+    });
+
+    /* ===================== Wells — TEP ===================== */
+    // Suma 0 a 12,5 (pesos con medio punto). Dos modelos, igual que TVP.
+    const wtepCriterios = document.querySelectorAll('#wells-tep [data-wtep-pts]');
+    const wtepResultado = document.getElementById('wtep-resultado');
+    const wtepBorrar = document.getElementById('wtep-borrar');
+
+    function actualizarWtep() {
+      const total = sumarCriterios(wtepCriterios, 'wtepPts');
+
+      // Dos niveles (uso con dímero-D): > 4 → probable
+      const dosNiveles = total > 4 ? 'TEP probable' : 'TEP improbable';
+
+      // Tres niveles: < 2 baja · 2–6 moderada · > 6 alta
+      let banda, categoria;
+      if (total < 2)       { banda = 'riesgo-bajo';  categoria = 'Probabilidad baja (prevalencia ~1,3–3,6 %).'; }
+      else if (total <= 6) { banda = 'riesgo-medio'; categoria = 'Probabilidad moderada (prevalencia ~16 %).'; }
+      else                 { banda = 'riesgo-alto';  categoria = 'Probabilidad alta (prevalencia ~37–40 %).'; }
+
+      wtepResultado.className = 'resultado ' + banda;
+      wtepResultado.querySelector('.puntos').textContent = etiquetaPuntos(total);
+      wtepResultado.querySelector('.interpretacion').textContent = dosNiveles;
+      wtepResultado.querySelector('.detalle').textContent = categoria;
+    }
+
+    wtepCriterios.forEach(function (criterio) {
+      criterio.addEventListener('click', function () {
+        criterio.classList.toggle('marcado');
+        actualizarWtep();
+      });
+    });
+    wtepBorrar.addEventListener('click', function () {
+      wtepCriterios.forEach(c => c.classList.remove('marcado'));
+      actualizarWtep();
     });
   </script>
 </body>
