@@ -540,11 +540,95 @@
 
     <!-- ============ Áreas pendientes (Próximamente) ============ -->
     <section class="area" id="trombosis">
-      <div class="proximamente">
-        <h2>Trombosis / Cardiovascular</h2>
-        <p>Próximamente. Scores previstos en esta área:</p>
+      <!-- ---------- CHA2DS2-VASc ---------- -->
+      <div class="score" id="chadsvasc">
+        <h2>CHA₂DS₂-VASc</h2>
+        <p class="subtitulo">Riesgo tromboembólico (ictus/embolia) en fibrilación auricular no valvular. Orienta la indicación de anticoagulación.</p>
+
+        <!-- Edad: 0 / +1 / +2 puntos -->
+        <div class="grupo-titulo">Edad</div>
+        <div class="segmento" id="chv-edad">
+          <button data-edad-pts="0">&lt; 65</button>
+          <button data-edad-pts="1">65–74 (+1)</button>
+          <button data-edad-pts="2">≥ 75 (+2)</button>
+        </div>
+
+        <!-- Sexo: mujer +1 (modificador de riesgo) -->
+        <div class="grupo-titulo">Sexo</div>
+        <div class="segmento" id="chv-sexo">
+          <button data-sexo="hombre">Hombre</button>
+          <button data-sexo="mujer">Mujer (+1)</button>
+        </div>
+
+        <!-- Factores clínicos (sí/no) -->
+        <div class="grupo-titulo">Factores clínicos</div>
+
+        <button class="criterio" data-chv-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Insuficiencia cardiaca / disfunción del VI</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-chv-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Hipertensión arterial</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-chv-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Diabetes mellitus</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-chv-pts="2">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Ictus / AIT / tromboembolia previa</span></span>
+          <span class="puntos-criterio">+2</span>
+        </button>
+
+        <button class="criterio" data-chv-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Enfermedad vascular</span>
+            <span class="nota-criterio">IAM previo, arteriopatía periférica o placa aórtica.</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <!-- Resultado -->
+        <div class="resultado incompleto" id="chv-resultado">
+          <p class="puntos">— puntos</p>
+          <p class="interpretacion">Introduce la edad y el sexo para calcular</p>
+          <p class="detalle"></p>
+        </div>
+
+        <button class="btn-borrar" id="chv-borrar">Borrar</button>
+
+        <!-- Nota sobre el sexo como modificador -->
+        <p class="nota-criterio" style="margin-top:12px;">
+          Nota: el sexo femenino es un modificador de riesgo, no un factor aislado. Una
+          mujer con 1 punto que procede solo del sexo se considera de bajo riesgo.
+        </p>
+
+        <!-- Fuente y aviso -->
+        <div class="fuente">
+          <span class="etiqueta">Fuente (puntuación):</span> Lip GYH, et al. <em>Refining
+          clinical risk stratification for predicting stroke and thromboembolism in atrial
+          fibrillation… (CHA₂DS₂-VASc).</em> Chest 2010;137(2):263–272.<br>
+          <span class="etiqueta">Umbrales de anticoagulación:</span> guías ESC de fibrilación auricular.<br>
+          <span class="etiqueta">Riesgo anual (aprox.):</span> valores de Lip 2010. Son
+          orientativos y varían según la cohorte; en puntuaciones altas (≥ 7) el tamaño
+          muestral era pequeño y las estimaciones son inestables (no estrictamente crecientes).
+          <strong>A verificar</strong> con la fuente que se prefiera antes de usarlos.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+
+      <!-- Scores aún pendientes en esta área -->
+      <div class="proximamente" style="margin-top:18px;">
+        <h2>Pendientes en esta área</h2>
         <ul>
-          <li>CHA₂DS₂-VASc — riesgo tromboembólico en fibrilación auricular.</li>
           <li>Wells — probabilidad de TVP / TEP.</li>
           <li>Padua — riesgo de ETV en el paciente médico ingresado.</li>
         </ul>
@@ -763,6 +847,95 @@
       psiSexoBotones.forEach(b => b.classList.remove('marcado'));
       psiCriterios.forEach(c => c.classList.remove('marcado'));
       actualizarPsi();
+    });
+
+    /* ===================== CHA2DS2-VASc ===================== */
+    // Puntuación (Lip 2010) + conducta según guías ESC (depende del sexo).
+    const chvEdadBotones = document.querySelectorAll('#chv-edad button');
+    const chvSexoBotones = document.querySelectorAll('#chv-sexo button');
+    const chvCriterios = document.querySelectorAll('#chadsvasc [data-chv-pts]');
+    const chvResultado = document.getElementById('chv-resultado');
+    const chvBorrar = document.getElementById('chv-borrar');
+
+    let chvEdadPts = null;  // 0 | 1 | 2
+    let chvSexo = null;     // 'hombre' | 'mujer'
+
+    // Riesgo anual de ictus (%) por puntuación, Lip 2010 (orientativo, "a verificar")
+    const chvRiesgoAnual = ['0', '1,3', '2,2', '3,2', '4,0', '6,7', '9,8', '9,6', '6,7', '15,2'];
+
+    // Conducta según guía ESC, distinta en hombre y mujer (el sexo aporta +1)
+    function conductaChv(total, sexo) {
+      if (sexo === 'hombre') {
+        if (total === 0) return { texto: 'Sin tratamiento antitrombótico.', banda: 'riesgo-bajo' };
+        if (total === 1) return { texto: 'Considerar anticoagulación.', banda: 'riesgo-medio' };
+        return { texto: 'Anticoagulación recomendada.', banda: 'riesgo-alto' };
+      }
+      // mujer: el mínimo es 1 (solo por sexo) y se considera bajo riesgo
+      if (total <= 1) return { texto: 'Sin tratamiento antitrombótico (1 punto solo por sexo).', banda: 'riesgo-bajo' };
+      if (total === 2) return { texto: 'Considerar anticoagulación.', banda: 'riesgo-medio' };
+      return { texto: 'Anticoagulación recomendada.', banda: 'riesgo-alto' };
+    }
+
+    function actualizarChv() {
+      // Edad y sexo son obligatorios para calcular
+      if (chvEdadPts === null || chvSexo === null) {
+        chvResultado.className = 'resultado incompleto';
+        chvResultado.querySelector('.puntos').textContent = '— puntos';
+        chvResultado.querySelector('.interpretacion').textContent = 'Introduce la edad y el sexo para calcular';
+        chvResultado.querySelector('.detalle').textContent = '';
+        return;
+      }
+
+      // Suma: edad + sexo (mujer +1) + factores clínicos marcados
+      let total = chvEdadPts + (chvSexo === 'mujer' ? 1 : 0);
+      chvCriterios.forEach(function (c) {
+        if (c.classList.contains('marcado')) total += parseInt(c.dataset.chvPts, 10);
+      });
+
+      const info = conductaChv(total, chvSexo);
+      chvResultado.className = 'resultado ' + info.banda;
+      chvResultado.querySelector('.puntos').textContent = total + ' / 9 puntos';
+      chvResultado.querySelector('.interpretacion').textContent = info.texto;
+      chvResultado.querySelector('.detalle').textContent =
+        'Riesgo anual de ictus ≈ ' + chvRiesgoAnual[total] + ' % (aproximado).';
+    }
+
+    // Selector de edad (0/1/2): solo uno activo
+    chvEdadBotones.forEach(function (boton) {
+      boton.addEventListener('click', function () {
+        chvEdadBotones.forEach(b => b.classList.remove('marcado'));
+        boton.classList.add('marcado');
+        chvEdadPts = parseInt(boton.dataset.edadPts, 10);
+        actualizarChv();
+      });
+    });
+
+    // Selector de sexo
+    chvSexoBotones.forEach(function (boton) {
+      boton.addEventListener('click', function () {
+        chvSexoBotones.forEach(b => b.classList.remove('marcado'));
+        boton.classList.add('marcado');
+        chvSexo = boton.dataset.sexo;
+        actualizarChv();
+      });
+    });
+
+    // Factores clínicos
+    chvCriterios.forEach(function (criterio) {
+      criterio.addEventListener('click', function () {
+        criterio.classList.toggle('marcado');
+        actualizarChv();
+      });
+    });
+
+    // Borrar
+    chvBorrar.addEventListener('click', function () {
+      chvEdadPts = null;
+      chvSexo = null;
+      chvEdadBotones.forEach(b => b.classList.remove('marcado'));
+      chvSexoBotones.forEach(b => b.classList.remove('marcado'));
+      chvCriterios.forEach(c => c.classList.remove('marcado'));
+      actualizarChv();
     });
   </script>
 </body>
