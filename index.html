@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <!-- Escala a móvil: mobile-first, se usa a pie de cama con una mano -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de scores clínicos — Medicina Interna</title>
+
+  <style>
+    /* ===================== Estilos base ===================== */
+    /* Diseño mobile-first: tipos grandes, buen contraste, táctil. */
+
+    :root {
+      --azul-oscuro: #1f3a5f;   /* cabecera */
+      --azul: #2c5aa0;          /* acentos, pestaña activa */
+      --gris-fondo: #f2f4f7;    /* fondo de la página */
+      --gris-borde: #d0d7de;    /* bordes suaves */
+      --texto: #1a1a1a;
+      --texto-suave: #55606e;
+
+      /* Bandas de riesgo (verde / ámbar / rojo) */
+      --verde-bg: #e3f5e8;   --verde-borde: #2e7d43;   --verde-txt: #1b5e2a;
+      --ambar-bg: #fff3da;   --ambar-borde: #c77700;   --ambar-txt: #8a5300;
+      --rojo-bg:  #fde4e4;   --rojo-borde:  #c62828;   --rojo-txt:  #931717;
+
+      --aviso-bg: #fff8e1;   --aviso-borde: #e0a800;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--gris-fondo);
+      color: var(--texto);
+      font-size: 17px;
+      line-height: 1.45;
+    }
+
+    /* ---------- Cabecera fija ---------- */
+    header {
+      background: var(--azul-oscuro);
+      color: #fff;
+      padding: 12px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 6px rgba(0,0,0,.15);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    /* Aviso clínico permanente, siempre visible bajo el título */
+    .aviso-clinico {
+      background: var(--aviso-bg);
+      border-left: 4px solid var(--aviso-borde);
+      color: #5a4500;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* ---------- Menú de áreas (pestañas) ---------- */
+    nav {
+      display: flex;
+      overflow-x: auto;           /* scroll horizontal en móvil si no caben */
+      gap: 8px;
+      padding: 10px 12px;
+      background: #fff;
+      border-bottom: 1px solid var(--gris-borde);
+      -webkit-overflow-scrolling: touch;
+    }
+    nav button {
+      flex: 0 0 auto;
+      border: 1px solid var(--gris-borde);
+      background: #fff;
+      color: var(--azul);
+      padding: 10px 14px;
+      border-radius: 22px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    nav button.activa {
+      background: var(--azul);
+      color: #fff;
+      border-color: var(--azul);
+    }
+
+    /* ---------- Contenido ---------- */
+    main { padding: 16px 14px 40px; max-width: 720px; margin: 0 auto; }
+
+    .area { display: none; }      /* solo se muestra el área activa */
+    .area.activa { display: block; }
+
+    .proximamente {
+      background: #fff;
+      border: 1px dashed var(--gris-borde);
+      border-radius: 12px;
+      padding: 20px 16px;
+      color: var(--texto-suave);
+    }
+    .proximamente h2 { margin-top: 0; color: var(--texto); }
+    .proximamente ul { margin: 8px 0 0; padding-left: 20px; }
+
+    /* ---------- Tarjeta de score ---------- */
+    .score {
+      background: #fff;
+      border: 1px solid var(--gris-borde);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.05);
+    }
+    .score h2 { margin: 0 0 4px; font-size: 20px; }
+    .score .subtitulo { color: var(--texto-suave); font-size: 14px; margin: 0 0 14px; }
+
+    /* Cada criterio: botón grande sí/no que ocupa toda la fila */
+    .criterio {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 2px solid var(--gris-borde);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      font: inherit;
+      color: var(--texto);
+    }
+    .criterio:active { transform: scale(.995); }
+    .criterio.marcado {
+      border-color: var(--azul);
+      background: #eef3fb;
+    }
+    /* Indicador visual tipo casilla */
+    .criterio .check {
+      flex: 0 0 auto;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 2px solid var(--gris-borde);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #fff;
+      background: #fff;
+    }
+    .criterio.marcado .check {
+      background: var(--azul);
+      border-color: var(--azul);
+    }
+    .criterio .texto-criterio { flex: 1; }
+    .criterio .titulo-criterio { font-weight: 600; }
+    .criterio .nota-criterio { display: block; font-size: 13px; color: var(--texto-suave); margin-top: 2px; }
+
+    /* ---------- Resultado ---------- */
+    .resultado {
+      margin-top: 8px;
+      border-radius: 10px;
+      padding: 14px;
+      border: 2px solid;
+    }
+    .resultado .puntos { font-size: 30px; font-weight: 700; margin: 0; }
+    .resultado .interpretacion { margin: 6px 0 0; font-weight: 600; }
+    .resultado .detalle { margin: 4px 0 0; font-size: 14px; }
+
+    .riesgo-bajo   { background: var(--verde-bg); border-color: var(--verde-borde); color: var(--verde-txt); }
+    .riesgo-medio  { background: var(--ambar-bg); border-color: var(--ambar-borde); color: var(--ambar-txt); }
+    .riesgo-alto   { background: var(--rojo-bg);  border-color: var(--rojo-borde);  color: var(--rojo-txt); }
+
+    /* ---------- Fuente y aviso al pie de cada score ---------- */
+    .fuente {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--texto-suave);
+      border-top: 1px solid var(--gris-borde);
+      padding-top: 12px;
+    }
+    .fuente .etiqueta { font-weight: 700; color: var(--texto); }
+    .aviso-score {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #5a4500;
+      background: var(--aviso-bg);
+      border-left: 4px solid var(--aviso-borde);
+      padding: 8px 10px;
+      border-radius: 4px;
+    }
+
+    .btn-borrar {
+      margin-top: 12px;
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--gris-borde);
+      background: #fff;
+      color: var(--azul);
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ===================== Cabecera ===================== -->
+  <header>
+    <h1>Calculadora de scores clínicos — Medicina Interna</h1>
+  </header>
+  <!-- Aviso permanente, visible en toda la app -->
+  <div class="aviso-clinico">
+    Esta herramienta es de apoyo y no sustituye el juicio clínico.
+  </div>
+
+  <!-- ===================== Menú por áreas ===================== -->
+  <nav id="menu-areas">
+    <button class="activa" data-area="respiratorio">Respiratorio</button>
+    <button data-area="trombosis">Trombosis / Cardiovascular</button>
+    <button data-area="hepatico">Hepático</button>
+    <button data-area="comorbilidad">Comorbilidad</button>
+    <button data-area="gravedad">Gravedad</button>
+  </nav>
+
+  <main>
+    <!-- ============ Área: Respiratorio (CURB-65) ============ -->
+    <section class="area activa" id="respiratorio">
+      <div class="score">
+        <h2>CURB-65</h2>
+        <p class="subtitulo">Gravedad de la neumonía adquirida en la comunidad. Marca cada criterio presente (1 punto cada uno).</p>
+
+        <!-- Criterios: cada botón suma 1 punto si está marcado -->
+        <!-- C: Confusión -->
+        <button class="criterio" data-curb>
+          <span class="check">✓</span>
+          <span class="texto-criterio">
+            <span class="titulo-criterio">Confusión de nueva aparición</span>
+            <span class="nota-criterio">Desorientación en persona, lugar o tiempo, o test mental abreviado ≤ 8.</span>
+          </span>
+        </button>
+
+        <!-- U: Urea -->
+        <button class="criterio" data-curb>
+          <span class="check">✓</span>
+          <span class="texto-criterio">
+            <span class="titulo-criterio">Urea &gt; 7 mmol/L</span>
+            <span class="nota-criterio">Equivale a urea &gt; 42 mg/dL (≈ BUN &gt; 20 mg/dL).</span>
+          </span>
+        </button>
+
+        <!-- R: Frecuencia respiratoria -->
+        <button class="criterio" data-curb>
+          <span class="check">✓</span>
+          <span class="texto-criterio">
+            <span class="titulo-criterio">Frecuencia respiratoria ≥ 30/min</span>
+          </span>
+        </button>
+
+        <!-- B: Tensión arterial -->
+        <button class="criterio" data-curb>
+          <span class="check">✓</span>
+          <span class="texto-criterio">
+            <span class="titulo-criterio">Tensión arterial baja</span>
+            <span class="nota-criterio">Sistólica &lt; 90 mmHg o diastólica ≤ 60 mmHg.</span>
+          </span>
+        </button>
+
+        <!-- 65: Edad -->
+        <button class="criterio" data-curb>
+          <span class="check">✓</span>
+          <span class="texto-criterio">
+            <span class="titulo-criterio">Edad ≥ 65 años</span>
+          </span>
+        </button>
+
+        <!-- Resultado (se rellena por JS) -->
+        <div class="resultado riesgo-bajo" id="curb-resultado">
+          <p class="puntos">0 / 5 puntos</p>
+          <p class="interpretacion">Riesgo bajo</p>
+          <p class="detalle">Valorar manejo ambulatorio.</p>
+        </div>
+
+        <button class="btn-borrar" id="curb-borrar">Borrar</button>
+
+        <!-- Fuente y aviso, siempre visibles junto al score -->
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Lim WS, et al. <em>Defining community
+          acquired pneumonia severity on presentation to hospital: an international
+          derivation and validation study.</em> Thorax 2003;58:377–382.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Áreas pendientes (Próximamente) ============ -->
+    <section class="area" id="trombosis">
+      <div class="proximamente">
+        <h2>Trombosis / Cardiovascular</h2>
+        <p>Próximamente. Scores previstos en esta área:</p>
+        <ul>
+          <li>CHA₂DS₂-VASc — riesgo tromboembólico en fibrilación auricular.</li>
+          <li>Wells — probabilidad de TVP / TEP.</li>
+          <li>Padua — riesgo de ETV en el paciente médico ingresado.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="area" id="hepatico">
+      <div class="proximamente">
+        <h2>Hepático</h2>
+        <p>Próximamente. Scores previstos en esta área:</p>
+        <ul>
+          <li>MELD — enfermedad hepática (variante a indicar: MELD, MELD-Na…).</li>
+          <li>FIB-4 — fibrosis hepática.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="area" id="comorbilidad">
+      <div class="proximamente">
+        <h2>Comorbilidad</h2>
+        <p>Próximamente. Scores previstos en esta área:</p>
+        <ul>
+          <li>Índice de Charlson — comorbilidad (con o sin ajuste por edad).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="area" id="gravedad">
+      <div class="proximamente">
+        <h2>Gravedad / deterioro clínico</h2>
+        <p>Próximamente. Scores previstos en esta área:</p>
+        <ul>
+          <li>NEWS / NEWS2 — alerta precoz de deterioro clínico.</li>
+          <li>SOFA — disfunción orgánica en contexto de sepsis.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ===================== Navegación por áreas ===================== */
+    // Al pulsar una pestaña, se muestra su área y se oculta el resto.
+    const botonesMenu = document.querySelectorAll('#menu-areas button');
+    const areas = document.querySelectorAll('.area');
+
+    botonesMenu.forEach(function (boton) {
+      boton.addEventListener('click', function () {
+        // Marcar la pestaña activa
+        botonesMenu.forEach(b => b.classList.remove('activa'));
+        boton.classList.add('activa');
+
+        // Mostrar solo el área correspondiente
+        const destino = boton.dataset.area;
+        areas.forEach(function (area) {
+          area.classList.toggle('activa', area.id === destino);
+        });
+      });
+    });
+
+    /* ===================== CURB-65 ===================== */
+    // Cada criterio marcado suma 1 punto (rango 0–5).
+    const criteriosCurb = document.querySelectorAll('[data-curb]');
+    const resultadoCurb = document.getElementById('curb-resultado');
+    const botonBorrarCurb = document.getElementById('curb-borrar');
+
+    // Devuelve la interpretación según la puntuación (mortalidad a 30 días, Lim 2003)
+    function interpretarCurb(puntos) {
+      if (puntos <= 1) {
+        return {
+          clase: 'riesgo-bajo',
+          riesgo: 'Riesgo bajo',
+          detalle: 'Valorar manejo ambulatorio.'
+        };
+      }
+      if (puntos === 2) {
+        return {
+          clase: 'riesgo-medio',
+          riesgo: 'Riesgo intermedio',
+          detalle: 'Valorar ingreso corto u observación supervisada.'
+        };
+      }
+      // 3, 4 o 5
+      return {
+        clase: 'riesgo-alto',
+        riesgo: 'Riesgo alto',
+        detalle: puntos >= 4
+          ? 'Ingreso hospitalario; valorar UCI.'
+          : 'Ingreso hospitalario.'
+      };
+    }
+
+    // Recalcula la puntuación y actualiza el bloque de resultado
+    function actualizarCurb() {
+      let puntos = 0;
+      criteriosCurb.forEach(c => { if (c.classList.contains('marcado')) puntos++; });
+
+      const info = interpretarCurb(puntos);
+      resultadoCurb.className = 'resultado ' + info.clase;
+      resultadoCurb.querySelector('.puntos').textContent = puntos + ' / 5 puntos';
+      resultadoCurb.querySelector('.interpretacion').textContent = info.riesgo;
+      resultadoCurb.querySelector('.detalle').textContent = info.detalle;
+    }
+
+    // Al pulsar un criterio, se marca/desmarca y se recalcula
+    criteriosCurb.forEach(function (criterio) {
+      criterio.addEventListener('click', function () {
+        criterio.classList.toggle('marcado');
+        actualizarCurb();
+      });
+    });
+
+    // Borrar: desmarca todos los criterios y vuelve a 0
+    botonBorrarCurb.addEventListener('click', function () {
+      criteriosCurb.forEach(c => c.classList.remove('marcado'));
+      actualizarCurb();
+    });
+  </script>
+</body>
+</html>
