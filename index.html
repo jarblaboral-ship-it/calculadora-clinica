@@ -780,12 +780,99 @@
         </div>
       </div>
 
-      <!-- Scores aún pendientes en esta área -->
-      <div class="proximamente" style="margin-top:18px;">
-        <h2>Pendientes en esta área</h2>
-        <ul>
-          <li>Padua — riesgo de ETV en el paciente médico ingresado.</li>
-        </ul>
+      <!-- ---------- Padua Prediction Score ---------- -->
+      <div class="score" id="padua">
+        <h2>Padua Prediction Score</h2>
+        <p class="subtitulo">Riesgo de enfermedad tromboembólica venosa (ETV) en el paciente médico ingresado. Orienta la indicación de tromboprofilaxis. Marca los factores presentes.</p>
+
+        <button class="criterio" data-padua-pts="3">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Cáncer activo</span>
+            <span class="nota-criterio">Metástasis y/o tratamiento en los últimos 6 meses.</span></span>
+          <span class="puntos-criterio">+3</span>
+        </button>
+
+        <button class="criterio" data-padua-pts="3">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">ETV previa</span>
+            <span class="nota-criterio">Excluye la trombosis venosa superficial.</span></span>
+          <span class="puntos-criterio">+3</span>
+        </button>
+
+        <button class="criterio" data-padua-pts="3">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Movilidad reducida</span>
+            <span class="nota-criterio">Encamamiento previsto ≥ 3 días (con ayuda para el aseo).</span></span>
+          <span class="puntos-criterio">+3</span>
+        </button>
+
+        <button class="criterio" data-padua-pts="3">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Trombofilia conocida</span>
+            <span class="nota-criterio">Déficit de antitrombina, proteína C o S, factor V Leiden, mutación de la protrombina, SAF.</span></span>
+          <span class="puntos-criterio">+3</span>
+        </button>
+
+        <button class="criterio" data-padua-pts="2">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Traumatismo o cirugía reciente</span>
+            <span class="nota-criterio">En el último mes (≤ 1 mes).</span></span>
+          <span class="puntos-criterio">+2</span>
+        </button>
+
+        <button class="criterio" data-padua-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Edad ≥ 70 años</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-padua-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Insuficiencia cardiaca y/o respiratoria</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-padua-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">IAM o ictus isquémico agudo</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-padua-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Infección aguda y/o enfermedad reumatológica</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-padua-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Obesidad</span>
+            <span class="nota-criterio">IMC ≥ 30 kg/m².</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-padua-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Tratamiento hormonal en curso</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <div class="resultado riesgo-bajo" id="padua-resultado">
+          <p class="puntos">0 / 20 puntos</p>
+          <p class="interpretacion">Bajo riesgo de ETV</p>
+          <p class="detalle">ETV ~0,3 % sin profilaxis. No precisa tromboprofilaxis farmacológica de rutina.</p>
+        </div>
+
+        <button class="btn-borrar" id="padua-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Barbar S, et al. <em>A risk assessment
+          model for the identification of hospitalized medical patients at risk for venous
+          thromboembolism: the Padua Prediction Score.</em> J Thromb Haemost 2010;8(11):2450–2457.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
       </div>
     </section>
 
@@ -1182,6 +1269,43 @@
     wtepBorrar.addEventListener('click', function () {
       wtepCriterios.forEach(c => c.classList.remove('marcado'));
       actualizarWtep();
+    });
+
+    /* ===================== Padua Prediction Score ===================== */
+    // Suma 0 a 20. Dos categorías: < 4 bajo riesgo · ≥ 4 alto riesgo (Barbar 2010).
+    const paduaCriterios = document.querySelectorAll('#padua [data-padua-pts]');
+    const paduaResultado = document.getElementById('padua-resultado');
+    const paduaBorrar = document.getElementById('padua-borrar');
+
+    function actualizarPadua() {
+      const total = sumarCriterios(paduaCriterios, 'paduaPts');
+
+      let banda, riesgo, detalle;
+      if (total < 4) {
+        banda = 'riesgo-bajo';
+        riesgo = 'Bajo riesgo de ETV';
+        detalle = 'ETV ~0,3 % sin profilaxis. No precisa tromboprofilaxis farmacológica de rutina.';
+      } else {
+        banda = 'riesgo-alto';
+        riesgo = 'Alto riesgo de ETV';
+        detalle = 'ETV ~11 % sin profilaxis. Tromboprofilaxis farmacológica recomendada, salvo contraindicación (valorar riesgo hemorrágico).';
+      }
+
+      paduaResultado.className = 'resultado ' + banda;
+      paduaResultado.querySelector('.puntos').textContent = total + ' / 20 puntos';
+      paduaResultado.querySelector('.interpretacion').textContent = riesgo;
+      paduaResultado.querySelector('.detalle').textContent = detalle;
+    }
+
+    paduaCriterios.forEach(function (criterio) {
+      criterio.addEventListener('click', function () {
+        criterio.classList.toggle('marcado');
+        actualizarPadua();
+      });
+    });
+    paduaBorrar.addEventListener('click', function () {
+      paduaCriterios.forEach(c => c.classList.remove('marcado'));
+      actualizarPadua();
     });
   </script>
 </body>
