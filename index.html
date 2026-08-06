@@ -209,6 +209,72 @@
       font-weight: 600;
       cursor: pointer;
     }
+
+    /* Separación entre tarjetas de score dentro de una misma área */
+    .score + .score { margin-top: 18px; }
+
+    /* Subtítulo de grupo dentro de un score (Demografía, Comorbilidades…) */
+    .grupo-titulo {
+      margin: 16px 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--texto-suave);
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+    .grupo-titulo:first-of-type { margin-top: 12px; }
+
+    /* Campo numérico grande (edad) */
+    .campo-num {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .campo-num label { font-weight: 600; flex: 1; }
+    .campo-num input {
+      width: 96px;
+      padding: 12px;
+      font-size: 18px;
+      border: 2px solid var(--gris-borde);
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    /* Selector segmentado (sexo) */
+    .segmento { display: flex; gap: 8px; margin-bottom: 10px; }
+    .segmento button {
+      flex: 1;
+      padding: 12px;
+      font: inherit;
+      font-weight: 600;
+      border: 2px solid var(--gris-borde);
+      background: #fff;
+      color: var(--texto);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .segmento button.marcado {
+      border-color: var(--azul);
+      background: #eef3fb;
+      color: var(--azul);
+    }
+
+    /* Puntos que aporta cada criterio, alineados a la derecha */
+    .criterio .puntos-criterio {
+      flex: 0 0 auto;
+      font-weight: 700;
+      color: var(--texto-suave);
+      font-size: 14px;
+    }
+    .criterio.marcado .puntos-criterio { color: var(--azul); }
+
+    /* Aviso cuando faltan datos para calcular */
+    .resultado.incompleto {
+      background: #eef1f5;
+      border-color: var(--gris-borde);
+      color: var(--texto-suave);
+    }
   </style>
 </head>
 
@@ -296,6 +362,175 @@
           <span class="etiqueta">Fuente:</span> Lim WS, et al. <em>Defining community
           acquired pneumonia severity on presentation to hospital: an international
           derivation and validation study.</em> Thorax 2003;58:377–382.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+
+      <!-- ---------- Fine / PSI ---------- -->
+      <div class="score" id="psi">
+        <h2>Fine / PSI</h2>
+        <p class="subtitulo">Pneumonia Severity Index. Estratifica el riesgo en neumonía adquirida en la comunidad (clases I–V). Algoritmo en 2 pasos: con edad ≤ 50 años, sin comorbilidades ni alteraciones en la exploración, el paciente es Clase I sin necesidad de sumar puntos.</p>
+
+        <!-- ===== Demografía ===== -->
+        <div class="grupo-titulo">Demografía</div>
+
+        <div class="campo-num">
+          <label for="psi-edad">Edad (años)</label>
+          <input type="number" id="psi-edad" min="0" max="120" inputmode="numeric" placeholder="—">
+        </div>
+
+        <!-- Sexo: necesario porque en mujeres se restan 10 puntos a la edad -->
+        <div class="segmento" id="psi-sexo">
+          <button data-sexo="hombre">Hombre</button>
+          <button data-sexo="mujer">Mujer</button>
+        </div>
+
+        <!-- Residencia: +10. No interviene en el paso 1. -->
+        <button class="criterio" data-psi-pts="10">
+          <span class="check">✓</span>
+          <span class="texto-criterio">
+            <span class="titulo-criterio">Residente en residencia o institución</span>
+          </span>
+          <span class="puntos-criterio">+10</span>
+        </button>
+
+        <!-- ===== Comorbilidades ===== -->
+        <div class="grupo-titulo">Comorbilidades</div>
+
+        <button class="criterio" data-psi-pts="30" data-psi-step1>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Enfermedad neoplásica</span>
+            <span class="nota-criterio">Neoplasia activa (excepto piel no melanoma).</span></span>
+          <span class="puntos-criterio">+30</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="20" data-psi-step1>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Hepatopatía</span>
+            <span class="nota-criterio">Cirrosis o hepatopatía crónica activa.</span></span>
+          <span class="puntos-criterio">+20</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="10" data-psi-step1>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Insuficiencia cardiaca congestiva</span></span>
+          <span class="puntos-criterio">+10</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="10" data-psi-step1>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Enfermedad cerebrovascular</span>
+            <span class="nota-criterio">Ictus o AIT previo.</span></span>
+          <span class="puntos-criterio">+10</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="10" data-psi-step1>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Enfermedad renal</span>
+            <span class="nota-criterio">ERC conocida o creatinina/BUN elevados. <em>(definición de la fuente)</em></span></span>
+          <span class="puntos-criterio">+10</span>
+        </button>
+
+        <!-- ===== Exploración física ===== -->
+        <div class="grupo-titulo">Exploración física</div>
+
+        <button class="criterio" data-psi-pts="20" data-psi-step1>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Estado mental alterado</span>
+            <span class="nota-criterio">Desorientación, estupor o coma de nueva aparición.</span></span>
+          <span class="puntos-criterio">+20</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="20" data-psi-step1>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Frecuencia respiratoria ≥ 30/min</span></span>
+          <span class="puntos-criterio">+20</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="20" data-psi-step1>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">TA sistólica &lt; 90 mmHg</span></span>
+          <span class="puntos-criterio">+20</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="15" data-psi-step1>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Temperatura &lt; 35 °C o ≥ 40 °C</span></span>
+          <span class="puntos-criterio">+15</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="10" data-psi-step1>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Pulso ≥ 125/min</span></span>
+          <span class="puntos-criterio">+10</span>
+        </button>
+
+        <!-- ===== Laboratorio / imagen (no intervienen en el paso 1) ===== -->
+        <div class="grupo-titulo">Laboratorio / imagen</div>
+
+        <button class="criterio" data-psi-pts="30">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">pH arterial &lt; 7,35</span></span>
+          <span class="puntos-criterio">+30</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="20">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">BUN ≥ 30 mg/dL</span>
+            <span class="nota-criterio">Equivale a urea ≥ 64 mg/dL (≈ 11 mmol/L).</span></span>
+          <span class="puntos-criterio">+20</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="20">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Sodio &lt; 130 mmol/L</span></span>
+          <span class="puntos-criterio">+20</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="10">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Glucosa ≥ 250 mg/dL</span>
+            <span class="nota-criterio">Equivale a ≈ 14 mmol/L.</span></span>
+          <span class="puntos-criterio">+10</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="10">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Hematocrito &lt; 30 %</span></span>
+          <span class="puntos-criterio">+10</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="10">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">PaO₂ &lt; 60 mmHg</span>
+            <span class="nota-criterio">O saturación de O₂ &lt; 90 %.</span></span>
+          <span class="puntos-criterio">+10</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="10">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Derrame pleural</span>
+            <span class="nota-criterio">En la radiografía de tórax.</span></span>
+          <span class="puntos-criterio">+10</span>
+        </button>
+
+        <!-- Resultado (se rellena por JS) -->
+        <div class="resultado incompleto" id="psi-resultado">
+          <p class="puntos">— puntos</p>
+          <p class="interpretacion">Introduce la edad y el sexo para calcular</p>
+          <p class="detalle"></p>
+        </div>
+
+        <button class="btn-borrar" id="psi-borrar">Borrar</button>
+
+        <!-- Fuente y aviso -->
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Fine MJ, et al. <em>A prediction rule to
+          identify low-risk patients with community-acquired pneumonia.</em>
+          N Engl J Med 1997;336:243–250. Los rangos de mortalidad a 30 días proceden
+          de las cohortes de derivación y validación de ese estudio.
         </div>
         <div class="aviso-score">
           Esta herramienta es de apoyo y no sustituye el juicio clínico.
@@ -425,6 +660,109 @@
     botonBorrarCurb.addEventListener('click', function () {
       criteriosCurb.forEach(c => c.classList.remove('marcado'));
       actualizarCurb();
+    });
+
+    /* ===================== Fine / PSI ===================== */
+    // Algoritmo en 2 pasos (Fine 1997):
+    //  - Paso 1: edad ≤ 50, sin comorbilidades ni alteraciones en la exploración
+    //            (los criterios con data-psi-step1) → Clase I, sin sumar puntos.
+    //  - Paso 2: el resto suman puntos y se clasifican en II–V por los cortes 70/90/130.
+    const psiEdad = document.getElementById('psi-edad');
+    const psiSexoBotones = document.querySelectorAll('#psi-sexo button');
+    const psiCriterios = document.querySelectorAll('#psi [data-psi-pts]');
+    const psiResultado = document.getElementById('psi-resultado');
+    const psiBorrar = document.getElementById('psi-borrar');
+
+    let psiSexo = null;  // 'hombre' | 'mujer'
+
+    // Puntos por edad: hombre = edad; mujer = edad − 10
+    function puntosEdad(edad, sexo) {
+      if (sexo === 'mujer') return edad - 10;
+      return edad;
+    }
+
+    // Determina la clase (II–V) a partir de la puntuación total del paso 2
+    function clasePorPuntos(total) {
+      if (total <= 70)  return { clase: 'II',  banda: 'riesgo-bajo',  mort: '~0,6 %',        conducta: 'Habitualmente manejo ambulatorio.' };
+      if (total <= 90)  return { clase: 'III', banda: 'riesgo-medio', mort: '~0,9–2,8 %',    conducta: 'Valorar observación o ingreso corto.' };
+      if (total <= 130) return { clase: 'IV',  banda: 'riesgo-alto',  mort: '~8–9 %',        conducta: 'Ingreso hospitalario.' };
+      return              { clase: 'V',   banda: 'riesgo-alto',  mort: '~27–31 %',      conducta: 'Ingreso hospitalario; valorar UCI.' };
+    }
+
+    function actualizarPsi() {
+      const edad = parseInt(psiEdad.value, 10);
+
+      // Sin edad o sin sexo no se puede calcular (el sexo ajusta los puntos de edad)
+      if (isNaN(edad) || psiSexo === null) {
+        psiResultado.className = 'resultado incompleto';
+        psiResultado.querySelector('.puntos').textContent = '— puntos';
+        psiResultado.querySelector('.interpretacion').textContent = 'Introduce la edad y el sexo para calcular';
+        psiResultado.querySelector('.detalle').textContent = '';
+        return;
+      }
+
+      // ¿Hay alguna comorbilidad o alteración de exploración marcada? (para el paso 1)
+      let hayFactorPaso1 = false;
+      psiCriterios.forEach(function (c) {
+        if (c.hasAttribute('data-psi-step1') && c.classList.contains('marcado')) {
+          hayFactorPaso1 = true;
+        }
+      });
+
+      // Paso 1: Clase I
+      if (edad <= 50 && !hayFactorPaso1) {
+        psiResultado.className = 'resultado riesgo-bajo';
+        psiResultado.querySelector('.puntos').textContent = 'Clase I';
+        psiResultado.querySelector('.interpretacion').textContent = 'Riesgo bajo (Clase I)';
+        psiResultado.querySelector('.detalle').textContent =
+          'Mortalidad ~0,1 %. Habitualmente manejo ambulatorio. En Clase I no se suman puntos (paso 1 del algoritmo).';
+        return;
+      }
+
+      // Paso 2: sumar puntos (edad + todos los criterios marcados)
+      let total = puntosEdad(edad, psiSexo);
+      psiCriterios.forEach(function (c) {
+        if (c.classList.contains('marcado')) {
+          total += parseInt(c.dataset.psiPts, 10);
+        }
+      });
+
+      const info = clasePorPuntos(total);
+      psiResultado.className = 'resultado ' + info.banda;
+      psiResultado.querySelector('.puntos').textContent = total + ' puntos · Clase ' + info.clase;
+      psiResultado.querySelector('.interpretacion').textContent = 'Clase ' + info.clase;
+      psiResultado.querySelector('.detalle').textContent =
+        'Mortalidad a 30 días ' + info.mort + '. ' + info.conducta;
+    }
+
+    // Recalcular al cambiar la edad
+    psiEdad.addEventListener('input', actualizarPsi);
+
+    // Selector de sexo (segmentado): solo uno activo
+    psiSexoBotones.forEach(function (boton) {
+      boton.addEventListener('click', function () {
+        psiSexoBotones.forEach(b => b.classList.remove('marcado'));
+        boton.classList.add('marcado');
+        psiSexo = boton.dataset.sexo;
+        actualizarPsi();
+      });
+    });
+
+    // Cada criterio marca/desmarca y recalcula
+    psiCriterios.forEach(function (criterio) {
+      criterio.addEventListener('click', function () {
+        criterio.classList.toggle('marcado');
+        actualizarPsi();
+      });
+    });
+
+    // Borrar: restablece edad, sexo y todos los criterios
+    psiBorrar.addEventListener('click', function () {
+      psiEdad.value = '';
+      psiSexo = null;
+      psiSexoBotones.forEach(b => b.classList.remove('marcado'));
+      psiCriterios.forEach(c => c.classList.remove('marcado'));
+      actualizarPsi();
     });
   </script>
 </body>
