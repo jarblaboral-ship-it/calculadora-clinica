@@ -275,6 +275,57 @@
       border-color: var(--gris-borde);
       color: var(--texto-suave);
     }
+
+    /* Fila de parámetro numérico con subpuntaje en vivo (NEWS2, SOFA) */
+    .param {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .param .param-nombre { flex: 1; }
+    .param .param-nombre .titulo-criterio { font-weight: 600; }
+    .param .param-nombre .nota-criterio { display: block; font-size: 13px; color: var(--texto-suave); }
+    .param input {
+      width: 88px;
+      padding: 10px;
+      font-size: 17px;
+      border: 2px solid var(--gris-borde);
+      border-radius: 10px;
+      text-align: center;
+    }
+    /* Insignia con el subpuntaje (0–4), coloreada según el valor */
+    .subpuntos {
+      flex: 0 0 auto;
+      min-width: 38px;
+      height: 40px;
+      padding: 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 16px;
+      background: #eef1f5;
+      color: var(--texto-suave);
+      border: 2px solid transparent;
+    }
+    .subpuntos.p0 { background: var(--verde-bg); color: var(--verde-txt); border-color: var(--verde-borde); }
+    .subpuntos.p1 { background: var(--ambar-bg); color: var(--ambar-txt); border-color: var(--ambar-borde); }
+    .subpuntos.p2 { background: #ffe6cc; color: #8a4b00; border-color: #d17a00; }
+    .subpuntos.p3, .subpuntos.p4 { background: var(--rojo-bg); color: var(--rojo-txt); border-color: var(--rojo-borde); }
+
+    /* Aviso de bandera roja (parámetro con puntuación 3 en NEWS2) */
+    .bandera-roja {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--rojo-txt);
+      background: var(--rojo-bg);
+      border-left: 4px solid var(--rojo-borde);
+      padding: 8px 10px;
+      border-radius: 4px;
+    }
   </style>
 </head>
 
@@ -967,11 +1018,88 @@
     </section>
 
     <section class="area" id="gravedad">
-      <div class="proximamente">
-        <h2>Gravedad / deterioro clínico</h2>
-        <p>Próximamente. Scores previstos en esta área:</p>
+      <!-- ---------- NEWS2 ---------- -->
+      <div class="score" id="news2">
+        <h2>NEWS2</h2>
+        <p class="subtitulo">National Early Warning Score 2 (RCP 2017). Alerta precoz de deterioro clínico a partir de las constantes. Introduce los valores medidos.</p>
+
+        <!-- Frecuencia respiratoria -->
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Frecuencia respiratoria</span><span class="nota-criterio">rpm</span></span>
+          <input type="number" id="n2-fr" min="0" max="60" inputmode="numeric" placeholder="—">
+          <span class="subpuntos" id="n2-fr-p">–</span>
+        </div>
+
+        <!-- SpO2: escala + aire/oxígeno + valor -->
+        <div class="grupo-titulo">Saturación de O₂</div>
+        <div class="segmento" id="n2-escala">
+          <button class="marcado" data-escala="1">Escala 1</button>
+          <button data-escala="2">Escala 2 (objetivo 88–92%)</button>
+        </div>
+        <div class="segmento" id="n2-oxigeno">
+          <button class="marcado" data-ox="aire">Aire ambiente</button>
+          <button data-ox="o2">O₂ suplementario (+2)</button>
+        </div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">SpO₂</span><span class="nota-criterio">%</span></span>
+          <input type="number" id="n2-spo2" min="50" max="100" inputmode="numeric" placeholder="—">
+          <span class="subpuntos" id="n2-spo2-p">–</span>
+        </div>
+
+        <!-- TA sistólica -->
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">TA sistólica</span><span class="nota-criterio">mmHg</span></span>
+          <input type="number" id="n2-tas" min="40" max="300" inputmode="numeric" placeholder="—">
+          <span class="subpuntos" id="n2-tas-p">–</span>
+        </div>
+
+        <!-- Pulso -->
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Pulso</span><span class="nota-criterio">lpm</span></span>
+          <input type="number" id="n2-pulso" min="0" max="250" inputmode="numeric" placeholder="—">
+          <span class="subpuntos" id="n2-pulso-p">–</span>
+        </div>
+
+        <!-- Temperatura -->
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Temperatura</span><span class="nota-criterio">°C</span></span>
+          <input type="number" id="n2-temp" min="30" max="45" step="0.1" inputmode="decimal" placeholder="—">
+          <span class="subpuntos" id="n2-temp-p">–</span>
+        </div>
+
+        <!-- Consciencia (ACVPU) -->
+        <div class="grupo-titulo">Consciencia (ACVPU)</div>
+        <div class="segmento" id="n2-acvpu">
+          <button class="marcado" data-acvpu="0">Alerta</button>
+          <button data-acvpu="3">Confusión nueva / Voz / Dolor / No responde (+3)</button>
+        </div>
+
+        <!-- Resultado -->
+        <div class="resultado riesgo-bajo" id="n2-resultado">
+          <p class="puntos">0 / 20 puntos</p>
+          <p class="interpretacion">Riesgo bajo</p>
+          <p class="detalle">Monitorización habitual según protocolo.</p>
+        </div>
+        <div class="bandera-roja" id="n2-bandera" style="display:none;">
+          Un parámetro puntúa 3 (bandera roja): valorar revisión urgente aunque el total sea bajo.
+        </div>
+
+        <button class="btn-borrar" id="n2-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Royal College of Physicians.
+          <em>National Early Warning Score (NEWS) 2.</em> Londres: RCP, 2017. Escala 2 de
+          SpO₂ para pacientes con insuficiencia respiratoria hipercápnica (objetivo 88–92%).
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+
+      <!-- Score aún pendiente en esta área -->
+      <div class="proximamente" style="margin-top:18px;">
+        <h2>Pendiente en esta área</h2>
         <ul>
-          <li>NEWS / NEWS2 — alerta precoz de deterioro clínico.</li>
           <li>SOFA — disfunción orgánica en contexto de sepsis.</li>
         </ul>
       </div>
@@ -1453,6 +1581,114 @@
         g.querySelectorAll('button').forEach((b, i) => b.classList.toggle('marcado', i === 0));
       });
       actualizarCharlson();
+    });
+
+    /* ===================== Utilidades para entradas numéricas ===================== */
+    // Lee un input numérico; devuelve null si está vacío/no válido.
+    function valorNum(input) {
+      const v = parseFloat(input.value);
+      return isNaN(v) ? null : v;
+    }
+    // Pinta la insignia de subpuntaje (0–4) o "–" si no hay valor.
+    function pintarSubpuntos(id, score) {
+      const el = document.getElementById(id);
+      el.className = 'subpuntos' + (score === null ? '' : ' p' + score);
+      el.textContent = score === null ? '–' : score;
+    }
+
+    /* ===================== NEWS2 ===================== */
+    const n2Fr = document.getElementById('n2-fr');
+    const n2Spo2 = document.getElementById('n2-spo2');
+    const n2Tas = document.getElementById('n2-tas');
+    const n2Pulso = document.getElementById('n2-pulso');
+    const n2Temp = document.getElementById('n2-temp');
+    const n2EscalaBtns = document.querySelectorAll('#n2-escala button');
+    const n2OxBtns = document.querySelectorAll('#n2-oxigeno button');
+    const n2AcvpuBtns = document.querySelectorAll('#n2-acvpu button');
+    const n2Resultado = document.getElementById('n2-resultado');
+    const n2Bandera = document.getElementById('n2-bandera');
+    const n2Borrar = document.getElementById('n2-borrar');
+
+    // Bandas de cada parámetro (NEWS2, RCP 2017)
+    function bandaFR(v)   { if (v <= 8) return 3; if (v <= 11) return 1; if (v <= 20) return 0; if (v <= 24) return 2; return 3; }
+    function bandaTAS(v)  { if (v <= 90) return 3; if (v <= 100) return 2; if (v <= 110) return 1; if (v <= 219) return 0; return 3; }
+    function bandaPulso(v){ if (v <= 40) return 3; if (v <= 50) return 1; if (v <= 90) return 0; if (v <= 110) return 1; if (v <= 130) return 2; return 3; }
+    function bandaTemp(v) { if (v <= 35.0) return 3; if (v <= 36.0) return 1; if (v <= 38.0) return 0; if (v <= 39.0) return 1; return 2; }
+    function bandaSpO2E1(v) { if (v <= 91) return 3; if (v <= 93) return 2; if (v <= 95) return 1; return 0; }
+    // Escala 2: por encima de 92 el punto depende de si respira aire u O2
+    function bandaSpO2E2(v, conO2) {
+      if (v <= 83) return 3;
+      if (v <= 85) return 2;
+      if (v <= 87) return 1;
+      if (v <= 92) return 0;
+      if (!conO2) return 0;      // ≥ 93 con aire ambiente → 0
+      if (v <= 94) return 1;
+      if (v <= 96) return 2;
+      return 3;                   // ≥ 97 con O2 → 3
+    }
+
+    function actualizarNews2() {
+      const escala = document.querySelector('#n2-escala .marcado').dataset.escala;
+      const conO2 = document.querySelector('#n2-oxigeno .marcado').dataset.ox === 'o2';
+      const acvpu = parseInt(document.querySelector('#n2-acvpu .marcado').dataset.acvpu, 10);
+
+      // Subpuntaje de cada parámetro numérico (null si vacío)
+      const frv = valorNum(n2Fr);     const frp   = frv   === null ? null : bandaFR(frv);
+      const spv = valorNum(n2Spo2);   const spp   = spv   === null ? null : (escala === '2' ? bandaSpO2E2(spv, conO2) : bandaSpO2E1(spv));
+      const tav = valorNum(n2Tas);    const tap   = tav   === null ? null : bandaTAS(tav);
+      const puv = valorNum(n2Pulso);  const pup   = puv   === null ? null : bandaPulso(puv);
+      const tev = valorNum(n2Temp);   const tep   = tev   === null ? null : bandaTemp(tev);
+
+      pintarSubpuntos('n2-fr-p', frp);
+      pintarSubpuntos('n2-spo2-p', spp);
+      pintarSubpuntos('n2-tas-p', tap);
+      pintarSubpuntos('n2-pulso-p', pup);
+      pintarSubpuntos('n2-temp-p', tep);
+
+      // Suma total (los vacíos cuentan 0) + 2 si O2 suplementario
+      let total = (conO2 ? 2 : 0) + acvpu;
+      let algunTres = acvpu === 3;
+      [frp, spp, tap, pup, tep].forEach(function (p) {
+        if (p !== null) { total += p; if (p === 3) algunTres = true; }
+      });
+
+      // Categoría por total agregado
+      let banda, riesgo, detalle;
+      if (total >= 7)      { banda = 'riesgo-alto';  riesgo = 'Riesgo alto';   detalle = 'Respuesta urgente/emergente; valorar nivel de cuidados.'; }
+      else if (total >= 5) { banda = 'riesgo-medio'; riesgo = 'Riesgo medio';  detalle = 'Respuesta urgente; revisión por clínico.'; }
+      else                 { banda = 'riesgo-bajo';  riesgo = 'Riesgo bajo';   detalle = 'Monitorización habitual según protocolo.'; }
+
+      n2Resultado.className = 'resultado ' + banda;
+      n2Resultado.querySelector('.puntos').textContent = total + ' / 20 puntos';
+      n2Resultado.querySelector('.interpretacion').textContent = riesgo;
+      n2Resultado.querySelector('.detalle').textContent = detalle;
+
+      // Bandera roja: algún parámetro con puntuación 3
+      n2Bandera.style.display = algunTres ? 'block' : 'none';
+    }
+
+    // Recalcular al escribir en cualquier campo numérico
+    [n2Fr, n2Spo2, n2Tas, n2Pulso, n2Temp].forEach(function (inp) {
+      inp.addEventListener('input', actualizarNews2);
+    });
+    // Selectores segmentados (escala, oxígeno, consciencia)
+    [n2EscalaBtns, n2OxBtns, n2AcvpuBtns].forEach(function (grupo) {
+      grupo.forEach(function (boton) {
+        boton.addEventListener('click', function () {
+          grupo.forEach(b => b.classList.remove('marcado'));
+          boton.classList.add('marcado');
+          actualizarNews2();
+        });
+      });
+    });
+
+    // Borrar: vacía los campos y restablece los selectores
+    n2Borrar.addEventListener('click', function () {
+      [n2Fr, n2Spo2, n2Tas, n2Pulso, n2Temp].forEach(inp => inp.value = '');
+      n2EscalaBtns.forEach((b, i) => b.classList.toggle('marcado', i === 0));
+      n2OxBtns.forEach((b, i) => b.classList.toggle('marcado', i === 0));
+      n2AcvpuBtns.forEach((b, i) => b.classList.toggle('marcado', i === 0));
+      actualizarNews2();
     });
   </script>
 </body>
