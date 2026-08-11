@@ -1,0 +1,2116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <!-- Escala a móvil: mobile-first, se usa a pie de cama con una mano -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de scores clínicos — Medicina Interna</title>
+
+  <style>
+    /* ===================== Estilos base ===================== */
+    /* Diseño mobile-first: tipos grandes, buen contraste, táctil. */
+
+    :root {
+      --azul-oscuro: #1f3a5f;   /* cabecera */
+      --azul: #2c5aa0;          /* acentos, pestaña activa */
+      --gris-fondo: #f2f4f7;    /* fondo de la página */
+      --gris-borde: #d0d7de;    /* bordes suaves */
+      --texto: #1a1a1a;
+      --texto-suave: #55606e;
+
+      /* Bandas de riesgo (verde / ámbar / rojo) */
+      --verde-bg: #e3f5e8;   --verde-borde: #2e7d43;   --verde-txt: #1b5e2a;
+      --ambar-bg: #fff3da;   --ambar-borde: #c77700;   --ambar-txt: #8a5300;
+      --rojo-bg:  #fde4e4;   --rojo-borde:  #c62828;   --rojo-txt:  #931717;
+
+      --aviso-bg: #fff8e1;   --aviso-borde: #e0a800;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--gris-fondo);
+      color: var(--texto);
+      font-size: 17px;
+      line-height: 1.45;
+    }
+
+    /* ---------- Cabecera fija ---------- */
+    header {
+      background: var(--azul-oscuro);
+      color: #fff;
+      padding: 12px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 6px rgba(0,0,0,.15);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    /* Aviso clínico permanente, siempre visible bajo el título */
+    .aviso-clinico {
+      background: var(--aviso-bg);
+      border-left: 4px solid var(--aviso-borde);
+      color: #5a4500;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* ---------- Menú de áreas (pestañas) ---------- */
+    nav {
+      display: flex;
+      overflow-x: auto;           /* scroll horizontal en móvil si no caben */
+      gap: 8px;
+      padding: 10px 12px;
+      background: #fff;
+      border-bottom: 1px solid var(--gris-borde);
+      -webkit-overflow-scrolling: touch;
+    }
+    nav button {
+      flex: 0 0 auto;
+      border: 1px solid var(--gris-borde);
+      background: #fff;
+      color: var(--azul);
+      padding: 10px 14px;
+      border-radius: 22px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    nav button.activa {
+      background: var(--azul);
+      color: #fff;
+      border-color: var(--azul);
+    }
+
+    /* ---------- Contenido ---------- */
+    main { padding: 16px 14px 40px; max-width: 720px; margin: 0 auto; }
+
+    .area { display: none; }      /* solo se muestra el área activa */
+    .area.activa { display: block; }
+
+    .proximamente {
+      background: #fff;
+      border: 1px dashed var(--gris-borde);
+      border-radius: 12px;
+      padding: 20px 16px;
+      color: var(--texto-suave);
+    }
+    .proximamente h2 { margin-top: 0; color: var(--texto); }
+    .proximamente ul { margin: 8px 0 0; padding-left: 20px; }
+
+    /* ---------- Tarjeta de score ---------- */
+    .score {
+      background: #fff;
+      border: 1px solid var(--gris-borde);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.05);
+    }
+    .score h2 { margin: 0 0 4px; font-size: 20px; }
+    .score .subtitulo { color: var(--texto-suave); font-size: 14px; margin: 0 0 14px; }
+
+    /* Cada criterio: botón grande sí/no que ocupa toda la fila */
+    .criterio {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 2px solid var(--gris-borde);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      font: inherit;
+      color: var(--texto);
+    }
+    .criterio:active { transform: scale(.995); }
+    .criterio.marcado {
+      border-color: var(--azul);
+      background: #eef3fb;
+    }
+    /* Indicador visual tipo casilla */
+    .criterio .check {
+      flex: 0 0 auto;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 2px solid var(--gris-borde);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: #fff;
+      background: #fff;
+    }
+    .criterio.marcado .check {
+      background: var(--azul);
+      border-color: var(--azul);
+    }
+    .criterio .texto-criterio { flex: 1; }
+    .criterio .titulo-criterio { font-weight: 600; }
+    .criterio .nota-criterio { display: block; font-size: 13px; color: var(--texto-suave); margin-top: 2px; }
+
+    /* ---------- Resultado ---------- */
+    .resultado {
+      margin-top: 8px;
+      border-radius: 10px;
+      padding: 14px;
+      border: 2px solid;
+    }
+    .resultado .puntos { font-size: 30px; font-weight: 700; margin: 0; }
+    .resultado .interpretacion { margin: 6px 0 0; font-weight: 600; }
+    .resultado .detalle { margin: 4px 0 0; font-size: 14px; }
+
+    .riesgo-bajo   { background: var(--verde-bg); border-color: var(--verde-borde); color: var(--verde-txt); }
+    .riesgo-medio  { background: var(--ambar-bg); border-color: var(--ambar-borde); color: var(--ambar-txt); }
+    .riesgo-alto   { background: var(--rojo-bg);  border-color: var(--rojo-borde);  color: var(--rojo-txt); }
+
+    /* ---------- Fuente y aviso al pie de cada score ---------- */
+    .fuente {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--texto-suave);
+      border-top: 1px solid var(--gris-borde);
+      padding-top: 12px;
+    }
+    .fuente .etiqueta { font-weight: 700; color: var(--texto); }
+    .aviso-score {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #5a4500;
+      background: var(--aviso-bg);
+      border-left: 4px solid var(--aviso-borde);
+      padding: 8px 10px;
+      border-radius: 4px;
+    }
+
+    .btn-borrar {
+      margin-top: 12px;
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--gris-borde);
+      background: #fff;
+      color: var(--azul);
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Separación entre tarjetas de score dentro de una misma área */
+    .score + .score { margin-top: 18px; }
+
+    /* Subtítulo de grupo dentro de un score (Demografía, Comorbilidades…) */
+    .grupo-titulo {
+      margin: 16px 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--texto-suave);
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+    .grupo-titulo:first-of-type { margin-top: 12px; }
+
+    /* Campo numérico grande (edad) */
+    .campo-num {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .campo-num label { font-weight: 600; flex: 1; }
+    .campo-num input {
+      width: 96px;
+      padding: 12px;
+      font-size: 18px;
+      border: 2px solid var(--gris-borde);
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    /* Selector segmentado (sexo) */
+    .segmento { display: flex; gap: 8px; margin-bottom: 10px; }
+    .segmento button {
+      flex: 1;
+      padding: 12px;
+      font: inherit;
+      font-weight: 600;
+      border: 2px solid var(--gris-borde);
+      background: #fff;
+      color: var(--texto);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .segmento button.marcado {
+      border-color: var(--azul);
+      background: #eef3fb;
+      color: var(--azul);
+    }
+    /* Variante vertical: opciones apiladas con texto largo (p. ej. SOFA cardiovascular) */
+    .segmento.vertical { flex-direction: column; }
+    .segmento.vertical button { text-align: left; }
+
+    /* Puntos que aporta cada criterio, alineados a la derecha */
+    .criterio .puntos-criterio {
+      flex: 0 0 auto;
+      font-weight: 700;
+      color: var(--texto-suave);
+      font-size: 14px;
+    }
+    .criterio.marcado .puntos-criterio { color: var(--azul); }
+
+    /* Aviso cuando faltan datos para calcular */
+    .resultado.incompleto {
+      background: #eef1f5;
+      border-color: var(--gris-borde);
+      color: var(--texto-suave);
+    }
+
+    /* Fila de parámetro numérico con subpuntaje en vivo (NEWS2, SOFA) */
+    .param {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .param .param-nombre { flex: 1; }
+    .param .param-nombre .titulo-criterio { font-weight: 600; }
+    .param .param-nombre .nota-criterio { display: block; font-size: 13px; color: var(--texto-suave); }
+    .param input {
+      width: 88px;
+      padding: 10px;
+      font-size: 17px;
+      border: 2px solid var(--gris-borde);
+      border-radius: 10px;
+      text-align: center;
+    }
+    /* Insignia con el subpuntaje (0–4), coloreada según el valor */
+    .subpuntos {
+      flex: 0 0 auto;
+      min-width: 38px;
+      height: 40px;
+      padding: 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 16px;
+      background: #eef1f5;
+      color: var(--texto-suave);
+      border: 2px solid transparent;
+    }
+    .subpuntos.p0 { background: var(--verde-bg); color: var(--verde-txt); border-color: var(--verde-borde); }
+    .subpuntos.p1 { background: var(--ambar-bg); color: var(--ambar-txt); border-color: var(--ambar-borde); }
+    .subpuntos.p2 { background: #ffe6cc; color: #8a4b00; border-color: #d17a00; }
+    .subpuntos.p3, .subpuntos.p4 { background: var(--rojo-bg); color: var(--rojo-txt); border-color: var(--rojo-borde); }
+
+    /* Aviso de bandera roja (parámetro con puntuación 3 en NEWS2) */
+    .bandera-roja {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--rojo-txt);
+      background: var(--rojo-bg);
+      border-left: 4px solid var(--rojo-borde);
+      padding: 8px 10px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ===================== Cabecera ===================== -->
+  <header>
+    <h1>Calculadora de scores clínicos — Medicina Interna</h1>
+  </header>
+  <!-- Aviso permanente, visible en toda la app -->
+  <div class="aviso-clinico">
+    Esta herramienta es de apoyo y no sustituye el juicio clínico.
+  </div>
+
+  <!-- ===================== Menú por áreas ===================== -->
+  <nav id="menu-areas">
+    <button class="activa" data-area="respiratorio">Respiratorio</button>
+    <button data-area="trombosis">Trombosis / Cardiovascular</button>
+    <button data-area="hepatico">Hepático</button>
+    <button data-area="comorbilidad">Comorbilidad</button>
+    <button data-area="gravedad">Gravedad</button>
+  </nav>
+
+  <main>
+    <!-- ============ Área: Respiratorio (CURB-65) ============ -->
+    <section class="area activa" id="respiratorio">
+      <div class="score">
+        <h2>CURB-65</h2>
+        <p class="subtitulo">Gravedad de la neumonía adquirida en la comunidad. Marca cada criterio presente (1 punto cada uno).</p>
+
+        <!-- Criterios: cada botón suma 1 punto si está marcado -->
+        <!-- C: Confusión -->
+        <button class="criterio" data-curb>
+          <span class="check">✓</span>
+          <span class="texto-criterio">
+            <span class="titulo-criterio">Confusión de nueva aparición</span>
+            <span class="nota-criterio">Desorientación en persona, lugar o tiempo, o test mental abreviado ≤ 8.</span>
+          </span>
+        </button>
+
+        <!-- U: Urea -->
+        <button class="criterio" data-curb>
+          <span class="check">✓</span>
+          <span class="texto-criterio">
+            <span class="titulo-criterio">Urea &gt; 7 mmol/L</span>
+            <span class="nota-criterio">Equivale a urea &gt; 42 mg/dL (≈ BUN &gt; 20 mg/dL).</span>
+          </span>
+        </button>
+
+        <!-- R: Frecuencia respiratoria -->
+        <button class="criterio" data-curb>
+          <span class="check">✓</span>
+          <span class="texto-criterio">
+            <span class="titulo-criterio">Frecuencia respiratoria ≥ 30/min</span>
+          </span>
+        </button>
+
+        <!-- B: Tensión arterial -->
+        <button class="criterio" data-curb>
+          <span class="check">✓</span>
+          <span class="texto-criterio">
+            <span class="titulo-criterio">Tensión arterial baja</span>
+            <span class="nota-criterio">Sistólica &lt; 90 mmHg o diastólica ≤ 60 mmHg.</span>
+          </span>
+        </button>
+
+        <!-- 65: Edad -->
+        <button class="criterio" data-curb>
+          <span class="check">✓</span>
+          <span class="texto-criterio">
+            <span class="titulo-criterio">Edad ≥ 65 años</span>
+          </span>
+        </button>
+
+        <!-- Resultado (se rellena por JS) -->
+        <div class="resultado riesgo-bajo" id="curb-resultado">
+          <p class="puntos">0 / 5 puntos</p>
+          <p class="interpretacion">Riesgo bajo</p>
+          <p class="detalle">Valorar manejo ambulatorio.</p>
+        </div>
+
+        <button class="btn-borrar" id="curb-borrar">Borrar</button>
+
+        <!-- Fuente y aviso, siempre visibles junto al score -->
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Lim WS, et al. <em>Defining community
+          acquired pneumonia severity on presentation to hospital: an international
+          derivation and validation study.</em> Thorax 2003;58:377–382.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+
+      <!-- ---------- Fine / PSI ---------- -->
+      <div class="score" id="psi">
+        <h2>Fine / PSI</h2>
+        <p class="subtitulo">Pneumonia Severity Index. Estratifica el riesgo en neumonía adquirida en la comunidad (clases I–V). Algoritmo en 2 pasos: con edad ≤ 50 años, sin comorbilidades ni alteraciones en la exploración, el paciente es Clase I sin necesidad de sumar puntos.</p>
+
+        <!-- ===== Demografía ===== -->
+        <div class="grupo-titulo">Demografía</div>
+
+        <div class="campo-num">
+          <label for="psi-edad">Edad (años)</label>
+          <input type="number" id="psi-edad" min="0" max="120" inputmode="numeric" placeholder="—">
+        </div>
+
+        <!-- Sexo: necesario porque en mujeres se restan 10 puntos a la edad -->
+        <div class="segmento" id="psi-sexo">
+          <button data-sexo="hombre">Hombre</button>
+          <button data-sexo="mujer">Mujer</button>
+        </div>
+
+        <!-- Residencia: +10. No interviene en el paso 1. -->
+        <button class="criterio" data-psi-pts="10">
+          <span class="check">✓</span>
+          <span class="texto-criterio">
+            <span class="titulo-criterio">Residente en residencia o institución</span>
+          </span>
+          <span class="puntos-criterio">+10</span>
+        </button>
+
+        <!-- ===== Comorbilidades ===== -->
+        <div class="grupo-titulo">Comorbilidades</div>
+
+        <button class="criterio" data-psi-pts="30" data-psi-step1>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Enfermedad neoplásica</span>
+            <span class="nota-criterio">Neoplasia activa (excepto piel no melanoma).</span></span>
+          <span class="puntos-criterio">+30</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="20" data-psi-step1>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Hepatopatía</span>
+            <span class="nota-criterio">Cirrosis o hepatopatía crónica activa.</span></span>
+          <span class="puntos-criterio">+20</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="10" data-psi-step1>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Insuficiencia cardiaca congestiva</span></span>
+          <span class="puntos-criterio">+10</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="10" data-psi-step1>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Enfermedad cerebrovascular</span>
+            <span class="nota-criterio">Ictus o AIT previo.</span></span>
+          <span class="puntos-criterio">+10</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="10" data-psi-step1>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Enfermedad renal</span>
+            <span class="nota-criterio">ERC conocida o creatinina/BUN elevados. <em>(definición de la fuente)</em></span></span>
+          <span class="puntos-criterio">+10</span>
+        </button>
+
+        <!-- ===== Exploración física ===== -->
+        <div class="grupo-titulo">Exploración física</div>
+
+        <button class="criterio" data-psi-pts="20" data-psi-step1>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Estado mental alterado</span>
+            <span class="nota-criterio">Desorientación, estupor o coma de nueva aparición.</span></span>
+          <span class="puntos-criterio">+20</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="20" data-psi-step1>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Frecuencia respiratoria ≥ 30/min</span></span>
+          <span class="puntos-criterio">+20</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="20" data-psi-step1>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">TA sistólica &lt; 90 mmHg</span></span>
+          <span class="puntos-criterio">+20</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="15" data-psi-step1>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Temperatura &lt; 35 °C o ≥ 40 °C</span></span>
+          <span class="puntos-criterio">+15</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="10" data-psi-step1>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Pulso ≥ 125/min</span></span>
+          <span class="puntos-criterio">+10</span>
+        </button>
+
+        <!-- ===== Laboratorio / imagen (no intervienen en el paso 1) ===== -->
+        <div class="grupo-titulo">Laboratorio / imagen</div>
+
+        <button class="criterio" data-psi-pts="30">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">pH arterial &lt; 7,35</span></span>
+          <span class="puntos-criterio">+30</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="20">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">BUN ≥ 30 mg/dL</span>
+            <span class="nota-criterio">Equivale a urea ≥ 64 mg/dL (≈ 11 mmol/L).</span></span>
+          <span class="puntos-criterio">+20</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="20">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Sodio &lt; 130 mmol/L</span></span>
+          <span class="puntos-criterio">+20</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="10">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Glucosa ≥ 250 mg/dL</span>
+            <span class="nota-criterio">Equivale a ≈ 14 mmol/L.</span></span>
+          <span class="puntos-criterio">+10</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="10">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Hematocrito &lt; 30 %</span></span>
+          <span class="puntos-criterio">+10</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="10">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">PaO₂ &lt; 60 mmHg</span>
+            <span class="nota-criterio">O saturación de O₂ &lt; 90 %.</span></span>
+          <span class="puntos-criterio">+10</span>
+        </button>
+
+        <button class="criterio" data-psi-pts="10">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Derrame pleural</span>
+            <span class="nota-criterio">En la radiografía de tórax.</span></span>
+          <span class="puntos-criterio">+10</span>
+        </button>
+
+        <!-- Resultado (se rellena por JS) -->
+        <div class="resultado incompleto" id="psi-resultado">
+          <p class="puntos">— puntos</p>
+          <p class="interpretacion">Introduce la edad y el sexo para calcular</p>
+          <p class="detalle"></p>
+        </div>
+
+        <button class="btn-borrar" id="psi-borrar">Borrar</button>
+
+        <!-- Fuente y aviso -->
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Fine MJ, et al. <em>A prediction rule to
+          identify low-risk patients with community-acquired pneumonia.</em>
+          N Engl J Med 1997;336:243–250. Los rangos de mortalidad a 30 días proceden
+          de las cohortes de derivación y validación de ese estudio.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Áreas pendientes (Próximamente) ============ -->
+    <section class="area" id="trombosis">
+      <!-- ---------- CHA2DS2-VASc ---------- -->
+      <div class="score" id="chadsvasc">
+        <h2>CHA₂DS₂-VASc</h2>
+        <p class="subtitulo">Riesgo tromboembólico (ictus/embolia) en fibrilación auricular no valvular. Orienta la indicación de anticoagulación.</p>
+
+        <!-- Edad: 0 / +1 / +2 puntos -->
+        <div class="grupo-titulo">Edad</div>
+        <div class="segmento" id="chv-edad">
+          <button data-edad-pts="0">&lt; 65</button>
+          <button data-edad-pts="1">65–74 (+1)</button>
+          <button data-edad-pts="2">≥ 75 (+2)</button>
+        </div>
+
+        <!-- Sexo: mujer +1 (modificador de riesgo) -->
+        <div class="grupo-titulo">Sexo</div>
+        <div class="segmento" id="chv-sexo">
+          <button data-sexo="hombre">Hombre</button>
+          <button data-sexo="mujer">Mujer (+1)</button>
+        </div>
+
+        <!-- Factores clínicos (sí/no) -->
+        <div class="grupo-titulo">Factores clínicos</div>
+
+        <button class="criterio" data-chv-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Insuficiencia cardiaca / disfunción del VI</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-chv-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Hipertensión arterial</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-chv-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Diabetes mellitus</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-chv-pts="2">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Ictus / AIT / tromboembolia previa</span></span>
+          <span class="puntos-criterio">+2</span>
+        </button>
+
+        <button class="criterio" data-chv-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Enfermedad vascular</span>
+            <span class="nota-criterio">IAM previo, arteriopatía periférica o placa aórtica.</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <!-- Resultado -->
+        <div class="resultado incompleto" id="chv-resultado">
+          <p class="puntos">— puntos</p>
+          <p class="interpretacion">Introduce la edad y el sexo para calcular</p>
+          <p class="detalle"></p>
+        </div>
+
+        <button class="btn-borrar" id="chv-borrar">Borrar</button>
+
+        <!-- Nota sobre el sexo como modificador -->
+        <p class="nota-criterio" style="margin-top:12px;">
+          Nota: el sexo femenino es un modificador de riesgo, no un factor aislado. Una
+          mujer con 1 punto que procede solo del sexo se considera de bajo riesgo.
+        </p>
+
+        <!-- Fuente y aviso -->
+        <div class="fuente">
+          <span class="etiqueta">Fuente (puntuación):</span> Lip GYH, et al. <em>Refining
+          clinical risk stratification for predicting stroke and thromboembolism in atrial
+          fibrillation… (CHA₂DS₂-VASc).</em> Chest 2010;137(2):263–272.<br>
+          <span class="etiqueta">Umbrales de anticoagulación:</span> guías ESC de fibrilación auricular.<br>
+          <span class="etiqueta">Riesgo anual (aprox.):</span> valores de Lip 2010. Son
+          orientativos y varían según la cohorte; en puntuaciones altas (≥ 7) el tamaño
+          muestral era pequeño y las estimaciones son inestables (no estrictamente crecientes).
+          <strong>A verificar</strong> con la fuente que se prefiera antes de usarlos.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+
+      <!-- ---------- Wells para TVP ---------- -->
+      <div class="score" id="wells-tvp">
+        <h2>Wells — TVP</h2>
+        <p class="subtitulo">Probabilidad clínica de trombosis venosa profunda. Marca los criterios presentes. Ojo: un ítem <strong>resta</strong> puntos.</p>
+
+        <button class="criterio" data-wtvp-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Cáncer activo</span>
+            <span class="nota-criterio">Tratamiento actual, en los últimos 6 meses o paliativo.</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-wtvp-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Parálisis, paresia o inmovilización con yeso</span>
+            <span class="nota-criterio">De las extremidades inferiores.</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-wtvp-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Encamamiento ≥ 3 días o cirugía mayor &lt; 12 semanas</span>
+            <span class="nota-criterio">Cirugía con anestesia general o regional.</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-wtvp-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Dolor localizado en el trayecto venoso profundo</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-wtvp-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Tumefacción de toda la pierna</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-wtvp-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Perímetro de pantorrilla &gt; 3 cm respecto a la otra</span>
+            <span class="nota-criterio">Medido 10 cm por debajo de la tuberosidad tibial.</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-wtvp-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Edema con fóvea en la pierna sintomática</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-wtvp-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Venas colaterales superficiales no varicosas</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-wtvp-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">TVP previa documentada</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-wtvp-pts="-2">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Diagnóstico alternativo al menos tan probable como TVP</span></span>
+          <span class="puntos-criterio">−2</span>
+        </button>
+
+        <div class="resultado riesgo-bajo" id="wtvp-resultado">
+          <p class="puntos">0 puntos</p>
+          <p class="interpretacion">TVP improbable</p>
+          <p class="detalle">Probabilidad baja (prevalencia ~5 %).</p>
+        </div>
+
+        <button class="btn-borrar" id="wtvp-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Wells PS, et al. <em>Lancet</em> 1997;
+          versión modificada (incluye TVP previa) en <em>N Engl J Med</em> 2003;349:1227–1235.
+          Prevalencias orientativas de las cohortes de validación.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+
+      <!-- ---------- Wells para TEP ---------- -->
+      <div class="score" id="wells-tep">
+        <h2>Wells — TEP</h2>
+        <p class="subtitulo">Probabilidad clínica de tromboembolismo pulmonar. Cada criterio tiene su propio peso.</p>
+
+        <button class="criterio" data-wtep-pts="3">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Signos y síntomas clínicos de TVP</span>
+            <span class="nota-criterio">Tumefacción de pierna y dolor a la palpación.</span></span>
+          <span class="puntos-criterio">+3</span>
+        </button>
+
+        <button class="criterio" data-wtep-pts="3">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">TEP es el diagnóstico más probable o igual de probable</span>
+            <span class="nota-criterio">Un diagnóstico alternativo es menos probable que el TEP.</span></span>
+          <span class="puntos-criterio">+3</span>
+        </button>
+
+        <button class="criterio" data-wtep-pts="1.5">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Frecuencia cardiaca &gt; 100 lpm</span></span>
+          <span class="puntos-criterio">+1,5</span>
+        </button>
+
+        <button class="criterio" data-wtep-pts="1.5">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Inmovilización ≥ 3 días o cirugía en 4 semanas</span></span>
+          <span class="puntos-criterio">+1,5</span>
+        </button>
+
+        <button class="criterio" data-wtep-pts="1.5">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">TVP o TEP previa objetivada</span></span>
+          <span class="puntos-criterio">+1,5</span>
+        </button>
+
+        <button class="criterio" data-wtep-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Hemoptisis</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-wtep-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Malignidad</span>
+            <span class="nota-criterio">Tratamiento en los últimos 6 meses o paliativo.</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <div class="resultado riesgo-bajo" id="wtep-resultado">
+          <p class="puntos">0 puntos</p>
+          <p class="interpretacion">TEP improbable</p>
+          <p class="detalle">Probabilidad baja (prevalencia ~1,3–3,6 %).</p>
+        </div>
+
+        <button class="btn-borrar" id="wtep-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Wells PS, et al. <em>Thromb Haemost</em>
+          2000;83:416–420 (validada en <em>Ann Intern Med</em> 2001). Prevalencias
+          orientativas de las cohortes de validación.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+
+      <!-- ---------- Padua Prediction Score ---------- -->
+      <div class="score" id="padua">
+        <h2>Padua Prediction Score</h2>
+        <p class="subtitulo">Riesgo de enfermedad tromboembólica venosa (ETV) en el paciente médico ingresado. Orienta la indicación de tromboprofilaxis. Marca los factores presentes.</p>
+
+        <button class="criterio" data-padua-pts="3">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Cáncer activo</span>
+            <span class="nota-criterio">Metástasis y/o tratamiento en los últimos 6 meses.</span></span>
+          <span class="puntos-criterio">+3</span>
+        </button>
+
+        <button class="criterio" data-padua-pts="3">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">ETV previa</span>
+            <span class="nota-criterio">Excluye la trombosis venosa superficial.</span></span>
+          <span class="puntos-criterio">+3</span>
+        </button>
+
+        <button class="criterio" data-padua-pts="3">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Movilidad reducida</span>
+            <span class="nota-criterio">Encamamiento previsto ≥ 3 días (con ayuda para el aseo).</span></span>
+          <span class="puntos-criterio">+3</span>
+        </button>
+
+        <button class="criterio" data-padua-pts="3">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Trombofilia conocida</span>
+            <span class="nota-criterio">Déficit de antitrombina, proteína C o S, factor V Leiden, mutación de la protrombina, SAF.</span></span>
+          <span class="puntos-criterio">+3</span>
+        </button>
+
+        <button class="criterio" data-padua-pts="2">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Traumatismo o cirugía reciente</span>
+            <span class="nota-criterio">En el último mes (≤ 1 mes).</span></span>
+          <span class="puntos-criterio">+2</span>
+        </button>
+
+        <button class="criterio" data-padua-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Edad ≥ 70 años</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-padua-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Insuficiencia cardiaca y/o respiratoria</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-padua-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">IAM o ictus isquémico agudo</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-padua-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Infección aguda y/o enfermedad reumatológica</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-padua-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Obesidad</span>
+            <span class="nota-criterio">IMC ≥ 30 kg/m².</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <button class="criterio" data-padua-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Tratamiento hormonal en curso</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <div class="resultado riesgo-bajo" id="padua-resultado">
+          <p class="puntos">0 / 20 puntos</p>
+          <p class="interpretacion">Bajo riesgo de ETV</p>
+          <p class="detalle">ETV ~0,3 % sin profilaxis. No precisa tromboprofilaxis farmacológica de rutina.</p>
+        </div>
+
+        <button class="btn-borrar" id="padua-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Barbar S, et al. <em>A risk assessment
+          model for the identification of hospitalized medical patients at risk for venous
+          thromboembolism: the Padua Prediction Score.</em> J Thromb Haemost 2010;8(11):2450–2457.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+    </section>
+
+    <section class="area" id="hepatico">
+      <!-- ---------- MELD 3.0 ---------- -->
+      <div class="score" id="meld3">
+        <h2>MELD 3.0</h2>
+        <p class="subtitulo">Model for End-Stage Liver Disease, versión 3.0 (Kim 2021). Estima la mortalidad a 90 días en enfermedad hepática terminal. Introduce los valores.</p>
+
+        <!-- Sexo (aporta 1,33 si mujer) -->
+        <div class="grupo-titulo">Sexo</div>
+        <div class="segmento" id="meld-sexo">
+          <button class="marcado" data-mujer="0">Hombre</button>
+          <button data-mujer="1">Mujer</button>
+        </div>
+
+        <!-- Analítica -->
+        <div class="grupo-titulo">Analítica</div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Bilirrubina</span><span class="nota-criterio">mg/dL (µmol/L ÷ 17,1)</span></span>
+          <input type="number" id="meld-bili" min="0" max="60" step="0.1" inputmode="decimal" placeholder="—">
+        </div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">INR</span></span>
+          <input type="number" id="meld-inr" min="0.5" max="20" step="0.1" inputmode="decimal" placeholder="—">
+        </div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Creatinina</span><span class="nota-criterio">mg/dL (µmol/L ÷ 88,4) · tope 3,0</span></span>
+          <input type="number" id="meld-creat" min="0" max="20" step="0.1" inputmode="decimal" placeholder="—">
+        </div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Sodio</span><span class="nota-criterio">mmol/L · se acota a 125–137</span></span>
+          <input type="number" id="meld-na" min="100" max="170" inputmode="numeric" placeholder="—">
+        </div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Albúmina</span><span class="nota-criterio">g/dL (g/L ÷ 10) · se acota a 1,5–3,5</span></span>
+          <input type="number" id="meld-alb" min="0" max="7" step="0.1" inputmode="decimal" placeholder="—">
+        </div>
+
+        <!-- Diálisis -->
+        <div class="grupo-titulo">Diálisis</div>
+        <button class="criterio" id="meld-dialisis">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Diálisis ≥ 2 veces en la última semana (o CVVH 24 h)</span>
+            <span class="nota-criterio">Fija la creatinina en 3,0 mg/dL.</span></span>
+        </button>
+
+        <!-- Resultado -->
+        <div class="resultado incompleto" id="meld-resultado">
+          <p class="puntos">— puntos</p>
+          <p class="interpretacion">Completa bilirrubina, INR, creatinina, sodio y albúmina</p>
+          <p class="detalle"></p>
+        </div>
+
+        <button class="btn-borrar" id="meld-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Kim WR, et al. <em>MELD 3.0: The Model for
+          End-Stage Liver Disease Updated for the Modern Era.</em> Gastroenterology
+          2021;161(6):1887–1895. Topes de la fuente: valores &lt; 1 se fijan en 1; creatinina
+          máx. 3,0 mg/dL; sodio 125–137; albúmina 1,5–3,5. La mortalidad por tramos es
+          <strong>orientativa</strong>.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+
+      <!-- ---------- FIB-4 ---------- -->
+      <div class="score" id="fib4">
+        <h2>FIB-4</h2>
+        <p class="subtitulo">Índice no invasivo de fibrosis hepática. Fórmula: (edad × AST) / (plaquetas × √ALT).</p>
+
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Edad</span><span class="nota-criterio">años</span></span>
+          <input type="number" id="fib-edad" min="0" max="120" inputmode="numeric" placeholder="—">
+        </div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">AST (GOT)</span><span class="nota-criterio">U/L</span></span>
+          <input type="number" id="fib-ast" min="0" max="5000" inputmode="numeric" placeholder="—">
+        </div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">ALT (GPT)</span><span class="nota-criterio">U/L</span></span>
+          <input type="number" id="fib-alt" min="0" max="5000" inputmode="numeric" placeholder="—">
+        </div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Plaquetas</span><span class="nota-criterio">×10⁹/L (= ×10³/µL)</span></span>
+          <input type="number" id="fib-plaq" min="0" max="1000" inputmode="numeric" placeholder="—">
+        </div>
+
+        <div class="resultado incompleto" id="fib-resultado">
+          <p class="puntos">—</p>
+          <p class="interpretacion">Completa edad, AST, ALT y plaquetas</p>
+          <p class="detalle"></p>
+        </div>
+
+        <button class="btn-borrar" id="fib-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Sterling RK, et al. <em>Development of a simple
+          noninvasive index to predict significant fibrosis in patients with HIV/HCV
+          coinfection.</em> Hepatology 2006;43:1317–1325. Cortes mostrados (1,30 / 2,67) de uso
+          habitual en MASLD/NAFLD; Sterling propuso 1,45 / 3,25. En ≥ 65 años el corte inferior
+          sube a 2,0 para reducir falsos positivos.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+    </section>
+
+    <section class="area" id="comorbilidad">
+      <!-- ---------- Índice de Charlson (ajustado por edad) ---------- -->
+      <div class="score" id="charlson">
+        <h2>Índice de Charlson</h2>
+        <p class="subtitulo">Comorbilidad y su peso pronóstico. Versión <strong>ajustada por edad</strong>. Marca las condiciones presentes.</p>
+
+        <!-- Edad: +1 por década a partir de los 50 -->
+        <div class="grupo-titulo">Edad</div>
+        <div class="campo-num">
+          <label for="chl-edad">Edad (años)</label>
+          <input type="number" id="chl-edad" min="0" max="120" inputmode="numeric" placeholder="—">
+        </div>
+        <p class="nota-criterio" style="margin:-2px 0 4px;">Suma: 50–59 +1 · 60–69 +2 · 70–79 +3 · 80–89 +4 · ≥90 +5.</p>
+
+        <!-- Condiciones de peso 1 -->
+        <div class="grupo-titulo">Condiciones (peso 1)</div>
+        <button class="criterio" data-chl-pts="1"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">Infarto de miocardio</span></span><span class="puntos-criterio">+1</span></button>
+        <button class="criterio" data-chl-pts="1"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">Insuficiencia cardiaca congestiva</span></span><span class="puntos-criterio">+1</span></button>
+        <button class="criterio" data-chl-pts="1"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">Enfermedad vascular periférica</span></span><span class="puntos-criterio">+1</span></button>
+        <button class="criterio" data-chl-pts="1"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">Enfermedad cerebrovascular</span><span class="nota-criterio">ACV con secuela leve o AIT.</span></span><span class="puntos-criterio">+1</span></button>
+        <button class="criterio" data-chl-pts="1"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">Demencia</span></span><span class="puntos-criterio">+1</span></button>
+        <button class="criterio" data-chl-pts="1"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">Enfermedad pulmonar crónica</span></span><span class="puntos-criterio">+1</span></button>
+        <button class="criterio" data-chl-pts="1"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">Enfermedad del tejido conectivo / reumatológica</span></span><span class="puntos-criterio">+1</span></button>
+        <button class="criterio" data-chl-pts="1"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">Úlcera péptica</span></span><span class="puntos-criterio">+1</span></button>
+
+        <!-- Condiciones de peso 2 -->
+        <div class="grupo-titulo">Condiciones (peso 2)</div>
+        <button class="criterio" data-chl-pts="2"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">Hemiplejía o paraplejía</span></span><span class="puntos-criterio">+2</span></button>
+        <button class="criterio" data-chl-pts="2"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">Enfermedad renal moderada-grave</span></span><span class="puntos-criterio">+2</span></button>
+
+        <!-- Grupos mutuamente excluyentes (evitan doble conteo) -->
+        <div class="grupo-titulo">Diabetes</div>
+        <div class="segmento" id="chl-diabetes">
+          <button class="marcado" data-pts="0">Ninguna</button>
+          <button data-pts="1">Sin complicaciones (+1)</button>
+          <button data-pts="2">Órgano diana (+2)</button>
+        </div>
+
+        <div class="grupo-titulo">Hepatopatía</div>
+        <div class="segmento" id="chl-higado">
+          <button class="marcado" data-pts="0">Ninguna</button>
+          <button data-pts="1">Leve (+1)</button>
+          <button data-pts="3">Moderada-grave (+3)</button>
+        </div>
+
+        <div class="grupo-titulo">Neoplasia</div>
+        <div class="segmento" id="chl-tumor">
+          <button class="marcado" data-pts="0">Ninguna</button>
+          <button data-pts="2">Sin metástasis (+2)</button>
+          <button data-pts="6">Metastásica (+6)</button>
+        </div>
+        <p class="nota-criterio" style="margin:2px 0 4px;">Neoplasia sin metástasis incluye tumor sólido, leucemia y linfoma.</p>
+
+        <!-- Peso 6 -->
+        <div class="grupo-titulo">Condiciones (peso 6)</div>
+        <button class="criterio" data-chl-pts="6"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">SIDA</span></span><span class="puntos-criterio">+6</span></button>
+
+        <!-- Resultado -->
+        <div class="resultado riesgo-bajo" id="chl-resultado">
+          <p class="puntos">0 puntos</p>
+          <p class="interpretacion">Sin comorbilidad</p>
+          <p class="detalle">Supervivencia estimada a 10 años ≈ 98 % (orientativo).</p>
+        </div>
+
+        <button class="btn-borrar" id="chl-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Charlson ME, et al. <em>A new method of
+          classifying prognostic comorbidity in longitudinal studies.</em> J Chronic Dis
+          1987;40:373–383 (pesos). Ajuste por edad: Charlson M, et al. J Clin Epidemiol 1994.
+          La supervivencia estimada a 10 años se calcula con la fórmula de Charlson
+          (0,983<sup>exp(puntuación·0,9)</sup>) y es <strong>orientativa</strong>.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+    </section>
+
+    <section class="area" id="gravedad">
+      <!-- ---------- NEWS2 ---------- -->
+      <div class="score" id="news2">
+        <h2>NEWS2</h2>
+        <p class="subtitulo">National Early Warning Score 2 (RCP 2017). Alerta precoz de deterioro clínico a partir de las constantes. Introduce los valores medidos.</p>
+
+        <!-- Frecuencia respiratoria -->
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Frecuencia respiratoria</span><span class="nota-criterio">rpm</span></span>
+          <input type="number" id="n2-fr" min="0" max="60" inputmode="numeric" placeholder="—">
+          <span class="subpuntos" id="n2-fr-p">–</span>
+        </div>
+
+        <!-- SpO2: escala + aire/oxígeno + valor -->
+        <div class="grupo-titulo">Saturación de O₂</div>
+        <div class="segmento" id="n2-escala">
+          <button class="marcado" data-escala="1">Escala 1</button>
+          <button data-escala="2">Escala 2 (objetivo 88–92%)</button>
+        </div>
+        <div class="segmento" id="n2-oxigeno">
+          <button class="marcado" data-ox="aire">Aire ambiente</button>
+          <button data-ox="o2">O₂ suplementario (+2)</button>
+        </div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">SpO₂</span><span class="nota-criterio">%</span></span>
+          <input type="number" id="n2-spo2" min="50" max="100" inputmode="numeric" placeholder="—">
+          <span class="subpuntos" id="n2-spo2-p">–</span>
+        </div>
+
+        <!-- TA sistólica -->
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">TA sistólica</span><span class="nota-criterio">mmHg</span></span>
+          <input type="number" id="n2-tas" min="40" max="300" inputmode="numeric" placeholder="—">
+          <span class="subpuntos" id="n2-tas-p">–</span>
+        </div>
+
+        <!-- Pulso -->
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Pulso</span><span class="nota-criterio">lpm</span></span>
+          <input type="number" id="n2-pulso" min="0" max="250" inputmode="numeric" placeholder="—">
+          <span class="subpuntos" id="n2-pulso-p">–</span>
+        </div>
+
+        <!-- Temperatura -->
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Temperatura</span><span class="nota-criterio">°C</span></span>
+          <input type="number" id="n2-temp" min="30" max="45" step="0.1" inputmode="decimal" placeholder="—">
+          <span class="subpuntos" id="n2-temp-p">–</span>
+        </div>
+
+        <!-- Consciencia (ACVPU) -->
+        <div class="grupo-titulo">Consciencia (ACVPU)</div>
+        <div class="segmento" id="n2-acvpu">
+          <button class="marcado" data-acvpu="0">Alerta</button>
+          <button data-acvpu="3">Confusión nueva / Voz / Dolor / No responde (+3)</button>
+        </div>
+
+        <!-- Resultado -->
+        <div class="resultado riesgo-bajo" id="n2-resultado">
+          <p class="puntos">0 / 20 puntos</p>
+          <p class="interpretacion">Riesgo bajo</p>
+          <p class="detalle">Monitorización habitual según protocolo.</p>
+        </div>
+        <div class="bandera-roja" id="n2-bandera" style="display:none;">
+          Un parámetro puntúa 3 (bandera roja): valorar revisión urgente aunque el total sea bajo.
+        </div>
+
+        <button class="btn-borrar" id="n2-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Royal College of Physicians.
+          <em>National Early Warning Score (NEWS) 2.</em> Londres: RCP, 2017. Escala 2 de
+          SpO₂ para pacientes con insuficiencia respiratoria hipercápnica (objetivo 88–92%).
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+
+      <!-- ---------- SOFA ---------- -->
+      <div class="score" id="sofa">
+        <h2>SOFA</h2>
+        <p class="subtitulo">Sequential Organ Failure Assessment. Disfunción orgánica (6 sistemas, 0–4 cada uno). Todas las subescalas proceden de Vincent 1996. Introduce los valores.</p>
+
+        <!-- Respiración -->
+        <div class="grupo-titulo">Respiración — PaO₂/FiO₂</div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">PaO₂</span><span class="nota-criterio">mmHg</span></span>
+          <input type="number" id="sofa-pao2" min="0" max="700" inputmode="numeric" placeholder="—">
+          <span class="subpuntos" id="sofa-resp-p">–</span>
+        </div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">FiO₂</span><span class="nota-criterio">% (aire ambiente = 21)</span></span>
+          <input type="number" id="sofa-fio2" min="21" max="100" inputmode="numeric" placeholder="—">
+          <span class="subpuntos" style="visibility:hidden;">–</span>
+        </div>
+        <p class="nota-criterio" id="sofa-ratio" style="margin:-2px 0 6px;">Cociente PaO₂/FiO₂: —</p>
+        <div class="segmento" id="sofa-soporte">
+          <button class="marcado" data-sop="0">Sin soporte</button>
+          <button data-sop="1">Soporte respiratorio (ventilación/CPAP)</button>
+        </div>
+        <p class="nota-criterio" style="margin:2px 0 4px;">Las puntuaciones 3 y 4 (cociente &lt; 200 y &lt; 100) requieren soporte respiratorio.</p>
+
+        <!-- Coagulación -->
+        <div class="grupo-titulo">Coagulación — plaquetas</div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Plaquetas</span><span class="nota-criterio">×10³/µL</span></span>
+          <input type="number" id="sofa-plaq" min="0" max="1000" inputmode="numeric" placeholder="—">
+          <span class="subpuntos" id="sofa-coag-p">–</span>
+        </div>
+
+        <!-- Hígado -->
+        <div class="grupo-titulo">Hígado — bilirrubina</div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Bilirrubina</span><span class="nota-criterio">mg/dL (tramos: 1,2 · 2,0 · 6,0 · 12,0 → ≈ 20 · 33 · 102 · 204 µmol/L)</span></span>
+          <input type="number" id="sofa-bili" min="0" max="60" step="0.1" inputmode="decimal" placeholder="—">
+          <span class="subpuntos" id="sofa-hep-p">–</span>
+        </div>
+
+        <!-- Cardiovascular -->
+        <div class="grupo-titulo">Cardiovascular — TAM / vasopresores (µg/kg/min)</div>
+        <div class="segmento vertical" id="sofa-cardio">
+          <button class="marcado" data-pts="0">TAM ≥ 70 mmHg</button>
+          <button data-pts="1">TAM &lt; 70 mmHg</button>
+          <button data-pts="2">Dopamina ≤ 5 o dobutamina (cualquier dosis)</button>
+          <button data-pts="3">Dopamina &gt; 5, o adrenalina ≤ 0,1, o noradrenalina ≤ 0,1</button>
+          <button data-pts="4">Dopamina &gt; 15, o adrenalina &gt; 0,1, o noradrenalina &gt; 0,1</button>
+        </div>
+
+        <!-- SNC -->
+        <div class="grupo-titulo">SNC — Glasgow</div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Escala de Glasgow</span><span class="nota-criterio">3–15</span></span>
+          <input type="number" id="sofa-glasgow" min="3" max="15" inputmode="numeric" placeholder="—">
+          <span class="subpuntos" id="sofa-snc-p">–</span>
+        </div>
+
+        <!-- Renal -->
+        <div class="grupo-titulo">Renal — creatinina</div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Creatinina</span><span class="nota-criterio">mg/dL (tramos: 1,2 · 2,0 · 3,5 · 5,0 → ≈ 110 · 171 · 300 · 440 µmol/L)</span></span>
+          <input type="number" id="sofa-creat" min="0" max="20" step="0.1" inputmode="decimal" placeholder="—">
+          <span class="subpuntos" id="sofa-ren-p">–</span>
+        </div>
+        <p class="nota-criterio" style="margin:2px 0 4px;">Considerar: diuresis &lt; 500 mL/día puntúa 3 y &lt; 200 mL/día puntúa 4 (no se calcula automáticamente).</p>
+
+        <!-- Resultado -->
+        <div class="resultado riesgo-bajo" id="sofa-resultado">
+          <p class="puntos">0 / 24 puntos</p>
+          <p class="interpretacion">Sin disfunción orgánica</p>
+          <p class="detalle">A mayor puntuación, mayor mortalidad (orientativo).</p>
+        </div>
+
+        <button class="btn-borrar" id="sofa-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Vincent JL, et al. <em>The SOFA (Sepsis-related
+          Organ Failure Assessment) score to describe organ dysfunction/failure.</em>
+          Intensive Care Med 1996;22:707–710 (todas las subescalas). En Sepsis-3 un aumento
+          agudo ≥ 2 puntos define disfunción orgánica. La mortalidad por tramo es
+          <strong>orientativa</strong>.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ===================== Navegación por áreas ===================== */
+    // Al pulsar una pestaña, se muestra su área y se oculta el resto.
+    const botonesMenu = document.querySelectorAll('#menu-areas button');
+    const areas = document.querySelectorAll('.area');
+
+    botonesMenu.forEach(function (boton) {
+      boton.addEventListener('click', function () {
+        // Marcar la pestaña activa
+        botonesMenu.forEach(b => b.classList.remove('activa'));
+        boton.classList.add('activa');
+
+        // Mostrar solo el área correspondiente
+        const destino = boton.dataset.area;
+        areas.forEach(function (area) {
+          area.classList.toggle('activa', area.id === destino);
+        });
+      });
+    });
+
+    /* ===================== CURB-65 ===================== */
+    // Cada criterio marcado suma 1 punto (rango 0–5).
+    const criteriosCurb = document.querySelectorAll('[data-curb]');
+    const resultadoCurb = document.getElementById('curb-resultado');
+    const botonBorrarCurb = document.getElementById('curb-borrar');
+
+    // Devuelve la interpretación según la puntuación (mortalidad a 30 días, Lim 2003)
+    function interpretarCurb(puntos) {
+      if (puntos <= 1) {
+        return {
+          clase: 'riesgo-bajo',
+          riesgo: 'Riesgo bajo',
+          detalle: 'Valorar manejo ambulatorio.'
+        };
+      }
+      if (puntos === 2) {
+        return {
+          clase: 'riesgo-medio',
+          riesgo: 'Riesgo intermedio',
+          detalle: 'Valorar ingreso corto u observación supervisada.'
+        };
+      }
+      // 3, 4 o 5
+      return {
+        clase: 'riesgo-alto',
+        riesgo: 'Riesgo alto',
+        detalle: puntos >= 4
+          ? 'Ingreso hospitalario; valorar UCI.'
+          : 'Ingreso hospitalario.'
+      };
+    }
+
+    // Recalcula la puntuación y actualiza el bloque de resultado
+    function actualizarCurb() {
+      let puntos = 0;
+      criteriosCurb.forEach(c => { if (c.classList.contains('marcado')) puntos++; });
+
+      const info = interpretarCurb(puntos);
+      resultadoCurb.className = 'resultado ' + info.clase;
+      resultadoCurb.querySelector('.puntos').textContent = puntos + ' / 5 puntos';
+      resultadoCurb.querySelector('.interpretacion').textContent = info.riesgo;
+      resultadoCurb.querySelector('.detalle').textContent = info.detalle;
+    }
+
+    // Al pulsar un criterio, se marca/desmarca y se recalcula
+    criteriosCurb.forEach(function (criterio) {
+      criterio.addEventListener('click', function () {
+        criterio.classList.toggle('marcado');
+        actualizarCurb();
+      });
+    });
+
+    // Borrar: desmarca todos los criterios y vuelve a 0
+    botonBorrarCurb.addEventListener('click', function () {
+      criteriosCurb.forEach(c => c.classList.remove('marcado'));
+      actualizarCurb();
+    });
+
+    /* ===================== Fine / PSI ===================== */
+    // Algoritmo en 2 pasos (Fine 1997):
+    //  - Paso 1: edad ≤ 50, sin comorbilidades ni alteraciones en la exploración
+    //            (los criterios con data-psi-step1) → Clase I, sin sumar puntos.
+    //  - Paso 2: el resto suman puntos y se clasifican en II–V por los cortes 70/90/130.
+    const psiEdad = document.getElementById('psi-edad');
+    const psiSexoBotones = document.querySelectorAll('#psi-sexo button');
+    const psiCriterios = document.querySelectorAll('#psi [data-psi-pts]');
+    const psiResultado = document.getElementById('psi-resultado');
+    const psiBorrar = document.getElementById('psi-borrar');
+
+    let psiSexo = null;  // 'hombre' | 'mujer'
+
+    // Puntos por edad: hombre = edad; mujer = edad − 10
+    function puntosEdad(edad, sexo) {
+      if (sexo === 'mujer') return edad - 10;
+      return edad;
+    }
+
+    // Determina la clase (II–V) a partir de la puntuación total del paso 2
+    function clasePorPuntos(total) {
+      if (total <= 70)  return { clase: 'II',  banda: 'riesgo-bajo',  mort: '~0,6 %',        conducta: 'Habitualmente manejo ambulatorio.' };
+      if (total <= 90)  return { clase: 'III', banda: 'riesgo-medio', mort: '~0,9–2,8 %',    conducta: 'Valorar observación o ingreso corto.' };
+      if (total <= 130) return { clase: 'IV',  banda: 'riesgo-alto',  mort: '~8–9 %',        conducta: 'Ingreso hospitalario.' };
+      return              { clase: 'V',   banda: 'riesgo-alto',  mort: '~27–31 %',      conducta: 'Ingreso hospitalario; valorar UCI.' };
+    }
+
+    function actualizarPsi() {
+      const edad = parseInt(psiEdad.value, 10);
+
+      // Sin edad o sin sexo no se puede calcular (el sexo ajusta los puntos de edad)
+      if (isNaN(edad) || psiSexo === null) {
+        psiResultado.className = 'resultado incompleto';
+        psiResultado.querySelector('.puntos').textContent = '— puntos';
+        psiResultado.querySelector('.interpretacion').textContent = 'Introduce la edad y el sexo para calcular';
+        psiResultado.querySelector('.detalle').textContent = '';
+        return;
+      }
+
+      // ¿Hay alguna comorbilidad o alteración de exploración marcada? (para el paso 1)
+      let hayFactorPaso1 = false;
+      psiCriterios.forEach(function (c) {
+        if (c.hasAttribute('data-psi-step1') && c.classList.contains('marcado')) {
+          hayFactorPaso1 = true;
+        }
+      });
+
+      // Paso 1: Clase I
+      if (edad <= 50 && !hayFactorPaso1) {
+        psiResultado.className = 'resultado riesgo-bajo';
+        psiResultado.querySelector('.puntos').textContent = 'Clase I';
+        psiResultado.querySelector('.interpretacion').textContent = 'Riesgo bajo (Clase I)';
+        psiResultado.querySelector('.detalle').textContent =
+          'Mortalidad ~0,1 %. Habitualmente manejo ambulatorio. En Clase I no se suman puntos (paso 1 del algoritmo).';
+        return;
+      }
+
+      // Paso 2: sumar puntos (edad + todos los criterios marcados)
+      let total = puntosEdad(edad, psiSexo);
+      psiCriterios.forEach(function (c) {
+        if (c.classList.contains('marcado')) {
+          total += parseInt(c.dataset.psiPts, 10);
+        }
+      });
+
+      const info = clasePorPuntos(total);
+      psiResultado.className = 'resultado ' + info.banda;
+      psiResultado.querySelector('.puntos').textContent = total + ' puntos · Clase ' + info.clase;
+      psiResultado.querySelector('.interpretacion').textContent = 'Clase ' + info.clase;
+      psiResultado.querySelector('.detalle').textContent =
+        'Mortalidad a 30 días ' + info.mort + '. ' + info.conducta;
+    }
+
+    // Recalcular al cambiar la edad
+    psiEdad.addEventListener('input', actualizarPsi);
+
+    // Selector de sexo (segmentado): solo uno activo
+    psiSexoBotones.forEach(function (boton) {
+      boton.addEventListener('click', function () {
+        psiSexoBotones.forEach(b => b.classList.remove('marcado'));
+        boton.classList.add('marcado');
+        psiSexo = boton.dataset.sexo;
+        actualizarPsi();
+      });
+    });
+
+    // Cada criterio marca/desmarca y recalcula
+    psiCriterios.forEach(function (criterio) {
+      criterio.addEventListener('click', function () {
+        criterio.classList.toggle('marcado');
+        actualizarPsi();
+      });
+    });
+
+    // Borrar: restablece edad, sexo y todos los criterios
+    psiBorrar.addEventListener('click', function () {
+      psiEdad.value = '';
+      psiSexo = null;
+      psiSexoBotones.forEach(b => b.classList.remove('marcado'));
+      psiCriterios.forEach(c => c.classList.remove('marcado'));
+      actualizarPsi();
+    });
+
+    /* ===================== CHA2DS2-VASc ===================== */
+    // Puntuación (Lip 2010) + conducta según guías ESC (depende del sexo).
+    const chvEdadBotones = document.querySelectorAll('#chv-edad button');
+    const chvSexoBotones = document.querySelectorAll('#chv-sexo button');
+    const chvCriterios = document.querySelectorAll('#chadsvasc [data-chv-pts]');
+    const chvResultado = document.getElementById('chv-resultado');
+    const chvBorrar = document.getElementById('chv-borrar');
+
+    let chvEdadPts = null;  // 0 | 1 | 2
+    let chvSexo = null;     // 'hombre' | 'mujer'
+
+    // Riesgo anual de ictus (%) por puntuación, Lip 2010 (orientativo, "a verificar")
+    const chvRiesgoAnual = ['0', '1,3', '2,2', '3,2', '4,0', '6,7', '9,8', '9,6', '6,7', '15,2'];
+
+    // Conducta según guía ESC, distinta en hombre y mujer (el sexo aporta +1)
+    function conductaChv(total, sexo) {
+      if (sexo === 'hombre') {
+        if (total === 0) return { texto: 'Sin tratamiento antitrombótico.', banda: 'riesgo-bajo' };
+        if (total === 1) return { texto: 'Considerar anticoagulación.', banda: 'riesgo-medio' };
+        return { texto: 'Anticoagulación recomendada.', banda: 'riesgo-alto' };
+      }
+      // mujer: el mínimo es 1 (solo por sexo) y se considera bajo riesgo
+      if (total <= 1) return { texto: 'Sin tratamiento antitrombótico (1 punto solo por sexo).', banda: 'riesgo-bajo' };
+      if (total === 2) return { texto: 'Considerar anticoagulación.', banda: 'riesgo-medio' };
+      return { texto: 'Anticoagulación recomendada.', banda: 'riesgo-alto' };
+    }
+
+    function actualizarChv() {
+      // Edad y sexo son obligatorios para calcular
+      if (chvEdadPts === null || chvSexo === null) {
+        chvResultado.className = 'resultado incompleto';
+        chvResultado.querySelector('.puntos').textContent = '— puntos';
+        chvResultado.querySelector('.interpretacion').textContent = 'Introduce la edad y el sexo para calcular';
+        chvResultado.querySelector('.detalle').textContent = '';
+        return;
+      }
+
+      // Suma: edad + sexo (mujer +1) + factores clínicos marcados
+      let total = chvEdadPts + (chvSexo === 'mujer' ? 1 : 0);
+      chvCriterios.forEach(function (c) {
+        if (c.classList.contains('marcado')) total += parseInt(c.dataset.chvPts, 10);
+      });
+
+      const info = conductaChv(total, chvSexo);
+      chvResultado.className = 'resultado ' + info.banda;
+      chvResultado.querySelector('.puntos').textContent = total + ' / 9 puntos';
+      chvResultado.querySelector('.interpretacion').textContent = info.texto;
+      chvResultado.querySelector('.detalle').textContent =
+        'Riesgo anual de ictus ≈ ' + chvRiesgoAnual[total] + ' % (aproximado).';
+    }
+
+    // Selector de edad (0/1/2): solo uno activo
+    chvEdadBotones.forEach(function (boton) {
+      boton.addEventListener('click', function () {
+        chvEdadBotones.forEach(b => b.classList.remove('marcado'));
+        boton.classList.add('marcado');
+        chvEdadPts = parseInt(boton.dataset.edadPts, 10);
+        actualizarChv();
+      });
+    });
+
+    // Selector de sexo
+    chvSexoBotones.forEach(function (boton) {
+      boton.addEventListener('click', function () {
+        chvSexoBotones.forEach(b => b.classList.remove('marcado'));
+        boton.classList.add('marcado');
+        chvSexo = boton.dataset.sexo;
+        actualizarChv();
+      });
+    });
+
+    // Factores clínicos
+    chvCriterios.forEach(function (criterio) {
+      criterio.addEventListener('click', function () {
+        criterio.classList.toggle('marcado');
+        actualizarChv();
+      });
+    });
+
+    // Borrar
+    chvBorrar.addEventListener('click', function () {
+      chvEdadPts = null;
+      chvSexo = null;
+      chvEdadBotones.forEach(b => b.classList.remove('marcado'));
+      chvSexoBotones.forEach(b => b.classList.remove('marcado'));
+      chvCriterios.forEach(c => c.classList.remove('marcado'));
+      actualizarChv();
+    });
+
+    /* ===================== Utilidad ===================== */
+    // Formatea un número con coma decimal (español); enteros sin decimales.
+    function formatoNumero(n) {
+      return Number.isInteger(n) ? String(n) : String(n).replace('.', ',');
+    }
+
+    // Devuelve "1 punto" / "N puntos" con la concordancia correcta.
+    function etiquetaPuntos(n) {
+      return formatoNumero(n) + (n === 1 ? ' punto' : ' puntos');
+    }
+
+    // Suma los puntos de los criterios marcados dentro de un contenedor.
+    // Redondea a 1 decimal para evitar errores de coma flotante (los 1,5).
+    function sumarCriterios(criterios, atributo) {
+      let total = 0;
+      criterios.forEach(function (c) {
+        if (c.classList.contains('marcado')) total += parseFloat(c.dataset[atributo]);
+      });
+      return Math.round(total * 10) / 10;
+    }
+
+    /* ===================== Wells — TVP ===================== */
+    // Suma −2 a 9. Se muestran los dos modelos: dos niveles (probable/improbable)
+    // y tres niveles (baja/moderada/alta con prevalencia orientativa).
+    const wtvpCriterios = document.querySelectorAll('#wells-tvp [data-wtvp-pts]');
+    const wtvpResultado = document.getElementById('wtvp-resultado');
+    const wtvpBorrar = document.getElementById('wtvp-borrar');
+
+    function actualizarWtvp() {
+      const total = sumarCriterios(wtvpCriterios, 'wtvpPts');
+
+      // Dos niveles (uso con dímero-D): ≥ 2 → probable
+      const dosNiveles = total >= 2 ? 'TVP probable' : 'TVP improbable';
+
+      // Tres niveles: ≤ 0 baja · 1–2 moderada · ≥ 3 alta
+      let banda, categoria;
+      if (total <= 0)      { banda = 'riesgo-bajo';  categoria = 'Probabilidad baja (prevalencia ~5 %).'; }
+      else if (total <= 2) { banda = 'riesgo-medio'; categoria = 'Probabilidad moderada (prevalencia ~17 %).'; }
+      else                 { banda = 'riesgo-alto';  categoria = 'Probabilidad alta (prevalencia ~53 %).'; }
+
+      wtvpResultado.className = 'resultado ' + banda;
+      wtvpResultado.querySelector('.puntos').textContent = etiquetaPuntos(total);
+      wtvpResultado.querySelector('.interpretacion').textContent = dosNiveles;
+      wtvpResultado.querySelector('.detalle').textContent = categoria;
+    }
+
+    wtvpCriterios.forEach(function (criterio) {
+      criterio.addEventListener('click', function () {
+        criterio.classList.toggle('marcado');
+        actualizarWtvp();
+      });
+    });
+    wtvpBorrar.addEventListener('click', function () {
+      wtvpCriterios.forEach(c => c.classList.remove('marcado'));
+      actualizarWtvp();
+    });
+
+    /* ===================== Wells — TEP ===================== */
+    // Suma 0 a 12,5 (pesos con medio punto). Dos modelos, igual que TVP.
+    const wtepCriterios = document.querySelectorAll('#wells-tep [data-wtep-pts]');
+    const wtepResultado = document.getElementById('wtep-resultado');
+    const wtepBorrar = document.getElementById('wtep-borrar');
+
+    function actualizarWtep() {
+      const total = sumarCriterios(wtepCriterios, 'wtepPts');
+
+      // Dos niveles (uso con dímero-D): > 4 → probable
+      const dosNiveles = total > 4 ? 'TEP probable' : 'TEP improbable';
+
+      // Tres niveles: < 2 baja · 2–6 moderada · > 6 alta
+      let banda, categoria;
+      if (total < 2)       { banda = 'riesgo-bajo';  categoria = 'Probabilidad baja (prevalencia ~1,3–3,6 %).'; }
+      else if (total <= 6) { banda = 'riesgo-medio'; categoria = 'Probabilidad moderada (prevalencia ~16 %).'; }
+      else                 { banda = 'riesgo-alto';  categoria = 'Probabilidad alta (prevalencia ~37–40 %).'; }
+
+      wtepResultado.className = 'resultado ' + banda;
+      wtepResultado.querySelector('.puntos').textContent = etiquetaPuntos(total);
+      wtepResultado.querySelector('.interpretacion').textContent = dosNiveles;
+      wtepResultado.querySelector('.detalle').textContent = categoria;
+    }
+
+    wtepCriterios.forEach(function (criterio) {
+      criterio.addEventListener('click', function () {
+        criterio.classList.toggle('marcado');
+        actualizarWtep();
+      });
+    });
+    wtepBorrar.addEventListener('click', function () {
+      wtepCriterios.forEach(c => c.classList.remove('marcado'));
+      actualizarWtep();
+    });
+
+    /* ===================== Padua Prediction Score ===================== */
+    // Suma 0 a 20. Dos categorías: < 4 bajo riesgo · ≥ 4 alto riesgo (Barbar 2010).
+    const paduaCriterios = document.querySelectorAll('#padua [data-padua-pts]');
+    const paduaResultado = document.getElementById('padua-resultado');
+    const paduaBorrar = document.getElementById('padua-borrar');
+
+    function actualizarPadua() {
+      const total = sumarCriterios(paduaCriterios, 'paduaPts');
+
+      let banda, riesgo, detalle;
+      if (total < 4) {
+        banda = 'riesgo-bajo';
+        riesgo = 'Bajo riesgo de ETV';
+        detalle = 'ETV ~0,3 % sin profilaxis. No precisa tromboprofilaxis farmacológica de rutina.';
+      } else {
+        banda = 'riesgo-alto';
+        riesgo = 'Alto riesgo de ETV';
+        detalle = 'ETV ~11 % sin profilaxis. Tromboprofilaxis farmacológica recomendada, salvo contraindicación (valorar riesgo hemorrágico).';
+      }
+
+      paduaResultado.className = 'resultado ' + banda;
+      paduaResultado.querySelector('.puntos').textContent = total + ' / 20 puntos';
+      paduaResultado.querySelector('.interpretacion').textContent = riesgo;
+      paduaResultado.querySelector('.detalle').textContent = detalle;
+    }
+
+    paduaCriterios.forEach(function (criterio) {
+      criterio.addEventListener('click', function () {
+        criterio.classList.toggle('marcado');
+        actualizarPadua();
+      });
+    });
+    paduaBorrar.addEventListener('click', function () {
+      paduaCriterios.forEach(c => c.classList.remove('marcado'));
+      actualizarPadua();
+    });
+
+    /* ===================== Índice de Charlson ===================== */
+    // Versión ajustada por edad (+1 por década desde los 50). Tres grupos
+    // (diabetes, hepatopatía, neoplasia) son selectores mutuamente excluyentes
+    // para evitar el doble conteo.
+    const chlEdad = document.getElementById('chl-edad');
+    const chlToggles = document.querySelectorAll('#charlson [data-chl-pts]');
+    const chlGrupos = document.querySelectorAll('#charlson .segmento');
+    const chlResultado = document.getElementById('chl-resultado');
+    const chlBorrar = document.getElementById('chl-borrar');
+
+    // Puntos por edad: 0 si <50; +1 por cada década a partir de 50 (máx. 5)
+    function puntosEdadCharlson(edad) {
+      if (isNaN(edad) || edad < 50) return 0;
+      return Math.min(5, Math.floor(edad / 10) - 4);
+    }
+
+    // Devuelve los puntos del botón activo de un grupo segmentado
+    function valorGrupo(grupo) {
+      const activo = grupo.querySelector('.marcado');
+      return activo ? parseInt(activo.dataset.pts, 10) : 0;
+    }
+
+    function actualizarCharlson() {
+      let total = puntosEdadCharlson(parseInt(chlEdad.value, 10));
+      chlToggles.forEach(function (c) {
+        if (c.classList.contains('marcado')) total += parseInt(c.dataset.chlPts, 10);
+      });
+      chlGrupos.forEach(function (g) { total += valorGrupo(g); });
+
+      // Categoría de gravedad y banda de color
+      let banda, categoria;
+      if (total === 0)      { banda = 'riesgo-bajo';  categoria = 'Sin comorbilidad'; }
+      else if (total <= 2)  { banda = 'riesgo-bajo';  categoria = 'Comorbilidad leve'; }
+      else if (total <= 4)  { banda = 'riesgo-medio'; categoria = 'Comorbilidad moderada'; }
+      else                  { banda = 'riesgo-alto';  categoria = 'Comorbilidad grave'; }
+
+      // Supervivencia estimada a 10 años (fórmula de Charlson), orientativa
+      const superv = Math.round(Math.pow(0.983, Math.exp(total * 0.9)) * 100);
+
+      chlResultado.className = 'resultado ' + banda;
+      chlResultado.querySelector('.puntos').textContent = etiquetaPuntos(total);
+      chlResultado.querySelector('.interpretacion').textContent = categoria;
+      chlResultado.querySelector('.detalle').textContent =
+        'Supervivencia estimada a 10 años ≈ ' + superv + ' % (orientativo).';
+    }
+
+    // Recalcular al cambiar la edad
+    chlEdad.addEventListener('input', actualizarCharlson);
+
+    // Toggles de condiciones
+    chlToggles.forEach(function (criterio) {
+      criterio.addEventListener('click', function () {
+        criterio.classList.toggle('marcado');
+        actualizarCharlson();
+      });
+    });
+
+    // Grupos segmentados mutuamente excluyentes
+    chlGrupos.forEach(function (grupo) {
+      grupo.querySelectorAll('button').forEach(function (boton) {
+        boton.addEventListener('click', function () {
+          grupo.querySelectorAll('button').forEach(b => b.classList.remove('marcado'));
+          boton.classList.add('marcado');
+          actualizarCharlson();
+        });
+      });
+    });
+
+    // Borrar: edad, toggles y grupos vuelven a "Ninguna" (primer botón)
+    chlBorrar.addEventListener('click', function () {
+      chlEdad.value = '';
+      chlToggles.forEach(c => c.classList.remove('marcado'));
+      chlGrupos.forEach(function (g) {
+        g.querySelectorAll('button').forEach((b, i) => b.classList.toggle('marcado', i === 0));
+      });
+      actualizarCharlson();
+    });
+
+    /* ===================== Utilidades para entradas numéricas ===================== */
+    // Lee un input numérico; devuelve null si está vacío/no válido.
+    function valorNum(input) {
+      const v = parseFloat(input.value);
+      return isNaN(v) ? null : v;
+    }
+    // Pinta la insignia de subpuntaje (0–4) o "–" si no hay valor.
+    function pintarSubpuntos(id, score) {
+      const el = document.getElementById(id);
+      el.className = 'subpuntos' + (score === null ? '' : ' p' + score);
+      el.textContent = score === null ? '–' : score;
+    }
+
+    /* ===================== NEWS2 ===================== */
+    const n2Fr = document.getElementById('n2-fr');
+    const n2Spo2 = document.getElementById('n2-spo2');
+    const n2Tas = document.getElementById('n2-tas');
+    const n2Pulso = document.getElementById('n2-pulso');
+    const n2Temp = document.getElementById('n2-temp');
+    const n2EscalaBtns = document.querySelectorAll('#n2-escala button');
+    const n2OxBtns = document.querySelectorAll('#n2-oxigeno button');
+    const n2AcvpuBtns = document.querySelectorAll('#n2-acvpu button');
+    const n2Resultado = document.getElementById('n2-resultado');
+    const n2Bandera = document.getElementById('n2-bandera');
+    const n2Borrar = document.getElementById('n2-borrar');
+
+    // Bandas de cada parámetro (NEWS2, RCP 2017)
+    function bandaFR(v)   { if (v <= 8) return 3; if (v <= 11) return 1; if (v <= 20) return 0; if (v <= 24) return 2; return 3; }
+    function bandaTAS(v)  { if (v <= 90) return 3; if (v <= 100) return 2; if (v <= 110) return 1; if (v <= 219) return 0; return 3; }
+    function bandaPulso(v){ if (v <= 40) return 3; if (v <= 50) return 1; if (v <= 90) return 0; if (v <= 110) return 1; if (v <= 130) return 2; return 3; }
+    function bandaTemp(v) { if (v <= 35.0) return 3; if (v <= 36.0) return 1; if (v <= 38.0) return 0; if (v <= 39.0) return 1; return 2; }
+    function bandaSpO2E1(v) { if (v <= 91) return 3; if (v <= 93) return 2; if (v <= 95) return 1; return 0; }
+    // Escala 2: por encima de 92 el punto depende de si respira aire u O2
+    function bandaSpO2E2(v, conO2) {
+      if (v <= 83) return 3;
+      if (v <= 85) return 2;
+      if (v <= 87) return 1;
+      if (v <= 92) return 0;
+      if (!conO2) return 0;      // ≥ 93 con aire ambiente → 0
+      if (v <= 94) return 1;
+      if (v <= 96) return 2;
+      return 3;                   // ≥ 97 con O2 → 3
+    }
+
+    function actualizarNews2() {
+      const escala = document.querySelector('#n2-escala .marcado').dataset.escala;
+      const conO2 = document.querySelector('#n2-oxigeno .marcado').dataset.ox === 'o2';
+      const acvpu = parseInt(document.querySelector('#n2-acvpu .marcado').dataset.acvpu, 10);
+
+      // Subpuntaje de cada parámetro numérico (null si vacío)
+      const frv = valorNum(n2Fr);     const frp   = frv   === null ? null : bandaFR(frv);
+      const spv = valorNum(n2Spo2);   const spp   = spv   === null ? null : (escala === '2' ? bandaSpO2E2(spv, conO2) : bandaSpO2E1(spv));
+      const tav = valorNum(n2Tas);    const tap   = tav   === null ? null : bandaTAS(tav);
+      const puv = valorNum(n2Pulso);  const pup   = puv   === null ? null : bandaPulso(puv);
+      const tev = valorNum(n2Temp);   const tep   = tev   === null ? null : bandaTemp(tev);
+
+      pintarSubpuntos('n2-fr-p', frp);
+      pintarSubpuntos('n2-spo2-p', spp);
+      pintarSubpuntos('n2-tas-p', tap);
+      pintarSubpuntos('n2-pulso-p', pup);
+      pintarSubpuntos('n2-temp-p', tep);
+
+      // Suma total (los vacíos cuentan 0) + 2 si O2 suplementario
+      let total = (conO2 ? 2 : 0) + acvpu;
+      let algunTres = acvpu === 3;
+      [frp, spp, tap, pup, tep].forEach(function (p) {
+        if (p !== null) { total += p; if (p === 3) algunTres = true; }
+      });
+
+      // Categoría por total agregado
+      let banda, riesgo, detalle;
+      if (total >= 7)      { banda = 'riesgo-alto';  riesgo = 'Riesgo alto';   detalle = 'Respuesta urgente/emergente; valorar nivel de cuidados.'; }
+      else if (total >= 5) { banda = 'riesgo-medio'; riesgo = 'Riesgo medio';  detalle = 'Respuesta urgente; revisión por clínico.'; }
+      else                 { banda = 'riesgo-bajo';  riesgo = 'Riesgo bajo';   detalle = 'Monitorización habitual según protocolo.'; }
+
+      n2Resultado.className = 'resultado ' + banda;
+      n2Resultado.querySelector('.puntos').textContent = total + ' / 20 puntos';
+      n2Resultado.querySelector('.interpretacion').textContent = riesgo;
+      n2Resultado.querySelector('.detalle').textContent = detalle;
+
+      // Bandera roja: algún parámetro con puntuación 3
+      n2Bandera.style.display = algunTres ? 'block' : 'none';
+    }
+
+    // Recalcular al escribir en cualquier campo numérico
+    [n2Fr, n2Spo2, n2Tas, n2Pulso, n2Temp].forEach(function (inp) {
+      inp.addEventListener('input', actualizarNews2);
+    });
+    // Selectores segmentados (escala, oxígeno, consciencia)
+    [n2EscalaBtns, n2OxBtns, n2AcvpuBtns].forEach(function (grupo) {
+      grupo.forEach(function (boton) {
+        boton.addEventListener('click', function () {
+          grupo.forEach(b => b.classList.remove('marcado'));
+          boton.classList.add('marcado');
+          actualizarNews2();
+        });
+      });
+    });
+
+    // Borrar: vacía los campos y restablece los selectores
+    n2Borrar.addEventListener('click', function () {
+      [n2Fr, n2Spo2, n2Tas, n2Pulso, n2Temp].forEach(inp => inp.value = '');
+      n2EscalaBtns.forEach((b, i) => b.classList.toggle('marcado', i === 0));
+      n2OxBtns.forEach((b, i) => b.classList.toggle('marcado', i === 0));
+      n2AcvpuBtns.forEach((b, i) => b.classList.toggle('marcado', i === 0));
+      actualizarNews2();
+    });
+
+    /* ===================== SOFA ===================== */
+    const sofaPao2 = document.getElementById('sofa-pao2');
+    const sofaFio2 = document.getElementById('sofa-fio2');
+    const sofaPlaq = document.getElementById('sofa-plaq');
+    const sofaBili = document.getElementById('sofa-bili');
+    const sofaGlasgow = document.getElementById('sofa-glasgow');
+    const sofaCreat = document.getElementById('sofa-creat');
+    const sofaSoporteBtns = document.querySelectorAll('#sofa-soporte button');
+    const sofaCardio = document.getElementById('sofa-cardio');
+    const sofaCardioBtns = sofaCardio.querySelectorAll('button');
+    const sofaRatio = document.getElementById('sofa-ratio');
+    const sofaResultado = document.getElementById('sofa-resultado');
+    const sofaBorrar = document.getElementById('sofa-borrar');
+
+    // Bandas por subescala (Vincent 1996)
+    function bandaCoag(v)    { if (v >= 150) return 0; if (v >= 100) return 1; if (v >= 50) return 2; if (v >= 20) return 3; return 4; }
+    function bandaBili(v)    { if (v < 1.2) return 0; if (v < 2.0) return 1; if (v < 6.0) return 2; if (v < 12.0) return 3; return 4; }
+    function bandaCreat(v)   { if (v < 1.2) return 0; if (v < 2.0) return 1; if (v < 3.5) return 2; if (v < 5.0) return 3; return 4; }
+    function bandaGlasgow(v) { if (v >= 15) return 0; if (v >= 13) return 1; if (v >= 10) return 2; if (v >= 6) return 3; return 4; }
+
+    // Respiración: cociente PaO2/FiO2; las puntuaciones 3 y 4 exigen soporte
+    function bandaResp(pao2, fio2, soporte) {
+      if (pao2 === null || fio2 === null || fio2 <= 0) return { score: null, ratio: null };
+      const ratio = pao2 / (fio2 / 100);
+      let score;
+      if (ratio >= 400)      score = 0;
+      else if (ratio >= 300) score = 1;
+      else if (ratio >= 200) score = 2;
+      else if (ratio >= 100) score = soporte ? 3 : 2;
+      else                   score = soporte ? 4 : 2;
+      return { score: score, ratio: ratio };
+    }
+
+    function actualizarSofa() {
+      const soporte = document.querySelector('#sofa-soporte .marcado').dataset.sop === '1';
+
+      // Respiración
+      const resp = bandaResp(valorNum(sofaPao2), valorNum(sofaFio2), soporte);
+      pintarSubpuntos('sofa-resp-p', resp.score);
+      sofaRatio.textContent = 'Cociente PaO₂/FiO₂: ' + (resp.ratio === null ? '—' : Math.round(resp.ratio));
+
+      // Resto de subescalas numéricas
+      const plv = valorNum(sofaPlaq);    const coagP = plv === null ? null : bandaCoag(plv);
+      const biv = valorNum(sofaBili);    const hepP  = biv === null ? null : bandaBili(biv);
+      const glv = valorNum(sofaGlasgow); const sncP  = glv === null ? null : bandaGlasgow(glv);
+      const crv = valorNum(sofaCreat);   const renP  = crv === null ? null : bandaCreat(crv);
+
+      pintarSubpuntos('sofa-coag-p', coagP);
+      pintarSubpuntos('sofa-hep-p', hepP);
+      pintarSubpuntos('sofa-snc-p', sncP);
+      pintarSubpuntos('sofa-ren-p', renP);
+
+      // Cardiovascular (selección)
+      const cardioP = valorGrupo(sofaCardio);
+
+      // Total (los vacíos cuentan 0)
+      let total = cardioP;
+      [resp.score, coagP, hepP, sncP, renP].forEach(function (p) { if (p !== null) total += p; });
+
+      // Categoría orientativa por total
+      let banda, categoria;
+      if (total === 0)      { banda = 'riesgo-bajo';  categoria = 'Sin disfunción orgánica'; }
+      else if (total <= 6)  { banda = 'riesgo-bajo';  categoria = 'Disfunción leve-moderada'; }
+      else if (total <= 12) { banda = 'riesgo-medio'; categoria = 'Disfunción moderada-grave'; }
+      else                  { banda = 'riesgo-alto';  categoria = 'Disfunción grave'; }
+
+      sofaResultado.className = 'resultado ' + banda;
+      sofaResultado.querySelector('.puntos').textContent = total + ' / 24 puntos';
+      sofaResultado.querySelector('.interpretacion').textContent = categoria;
+      sofaResultado.querySelector('.detalle').textContent =
+        'A mayor puntuación, mayor mortalidad (orientativo). En Sepsis-3, un aumento agudo ≥ 2 define disfunción orgánica.';
+    }
+
+    // Recalcular al escribir en los campos numéricos
+    [sofaPao2, sofaFio2, sofaPlaq, sofaBili, sofaGlasgow, sofaCreat].forEach(function (inp) {
+      inp.addEventListener('input', actualizarSofa);
+    });
+    // Selector de soporte respiratorio
+    sofaSoporteBtns.forEach(function (boton) {
+      boton.addEventListener('click', function () {
+        sofaSoporteBtns.forEach(b => b.classList.remove('marcado'));
+        boton.classList.add('marcado');
+        actualizarSofa();
+      });
+    });
+    // Selector cardiovascular (5 niveles)
+    sofaCardioBtns.forEach(function (boton) {
+      boton.addEventListener('click', function () {
+        sofaCardioBtns.forEach(b => b.classList.remove('marcado'));
+        boton.classList.add('marcado');
+        actualizarSofa();
+      });
+    });
+
+    // Borrar: vacía campos y restablece selectores al nivel 0
+    sofaBorrar.addEventListener('click', function () {
+      [sofaPao2, sofaFio2, sofaPlaq, sofaBili, sofaGlasgow, sofaCreat].forEach(inp => inp.value = '');
+      sofaSoporteBtns.forEach((b, i) => b.classList.toggle('marcado', i === 0));
+      sofaCardioBtns.forEach((b, i) => b.classList.toggle('marcado', i === 0));
+      actualizarSofa();
+    });
+
+    // Acota un valor entre un mínimo y un máximo
+    function acotar(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+    /* ===================== MELD 3.0 ===================== */
+    const meldSexoBtns = document.querySelectorAll('#meld-sexo button');
+    const meldBili = document.getElementById('meld-bili');
+    const meldInr = document.getElementById('meld-inr');
+    const meldCreat = document.getElementById('meld-creat');
+    const meldNa = document.getElementById('meld-na');
+    const meldAlb = document.getElementById('meld-alb');
+    const meldDialisis = document.getElementById('meld-dialisis');
+    const meldResultado = document.getElementById('meld-resultado');
+    const meldBorrar = document.getElementById('meld-borrar');
+
+    // Mortalidad a 90 días orientativa por tramos (literatura MELD)
+    function meldTramo(s) {
+      if (s <= 9)  return { banda: 'riesgo-bajo',  mort: '~1,9 %' };
+      if (s <= 19) return { banda: 'riesgo-medio', mort: '~6 %' };
+      if (s <= 29) return { banda: 'riesgo-medio', mort: '~20 %' };
+      if (s <= 39) return { banda: 'riesgo-alto',  mort: '~52 %' };
+      return              { banda: 'riesgo-alto',  mort: '~71 %' };
+    }
+
+    function actualizarMeld() {
+      const dialisis = meldDialisis.classList.contains('marcado');
+      const bili = valorNum(meldBili);
+      const inr = valorNum(meldInr);
+      const creatRaw = valorNum(meldCreat);
+      const na = valorNum(meldNa);
+      const alb = valorNum(meldAlb);
+
+      // La creatinina puede venir de diálisis (se fija en 3,0); si no, es obligatoria
+      const faltaCreat = !dialisis && creatRaw === null;
+      if (bili === null || inr === null || na === null || alb === null || faltaCreat) {
+        meldResultado.className = 'resultado incompleto';
+        meldResultado.querySelector('.puntos').textContent = '— puntos';
+        meldResultado.querySelector('.interpretacion').textContent = 'Completa bilirrubina, INR, creatinina, sodio y albúmina';
+        meldResultado.querySelector('.detalle').textContent = '';
+        return;
+      }
+
+      // Topes de la fuente
+      const female = document.querySelector('#meld-sexo .marcado').dataset.mujer === '1' ? 1 : 0;
+      const b = Math.max(1, bili);
+      const i = Math.max(1, inr);
+      const c = dialisis ? 3.0 : acotar(creatRaw, 1, 3.0);
+      const n = acotar(na, 125, 137);
+      const a = acotar(alb, 1.5, 3.5);
+      const L = Math.log;
+
+      let raw = 1.33 * female
+        + 4.56 * L(b)
+        + 0.82 * (137 - n)
+        - 0.24 * (137 - n) * L(b)
+        + 9.09 * L(i)
+        + 11.14 * L(c)
+        + 1.85 * (3.5 - a)
+        - 1.83 * (3.5 - a) * L(c)
+        + 6;
+
+      const score = Math.min(40, Math.round(raw));
+      const info = meldTramo(score);
+
+      meldResultado.className = 'resultado ' + info.banda;
+      meldResultado.querySelector('.puntos').textContent = score + ' / 40 puntos';
+      meldResultado.querySelector('.interpretacion').textContent = 'Mortalidad estimada a 90 días ≈ ' + info.mort;
+      meldResultado.querySelector('.detalle').textContent = 'Estimación orientativa (MELD 3.0); interpretar en el contexto clínico.';
+    }
+
+    [meldBili, meldInr, meldCreat, meldNa, meldAlb].forEach(inp => inp.addEventListener('input', actualizarMeld));
+    meldSexoBtns.forEach(function (boton) {
+      boton.addEventListener('click', function () {
+        meldSexoBtns.forEach(b => b.classList.remove('marcado'));
+        boton.classList.add('marcado');
+        actualizarMeld();
+      });
+    });
+    meldDialisis.addEventListener('click', function () {
+      meldDialisis.classList.toggle('marcado');
+      actualizarMeld();
+    });
+    meldBorrar.addEventListener('click', function () {
+      [meldBili, meldInr, meldCreat, meldNa, meldAlb].forEach(inp => inp.value = '');
+      meldSexoBtns.forEach((b, idx) => b.classList.toggle('marcado', idx === 0));
+      meldDialisis.classList.remove('marcado');
+      actualizarMeld();
+    });
+
+    /* ===================== FIB-4 ===================== */
+    const fibEdad = document.getElementById('fib-edad');
+    const fibAst = document.getElementById('fib-ast');
+    const fibAlt = document.getElementById('fib-alt');
+    const fibPlaq = document.getElementById('fib-plaq');
+    const fibResultado = document.getElementById('fib-resultado');
+    const fibBorrar = document.getElementById('fib-borrar');
+
+    function actualizarFib() {
+      const edad = valorNum(fibEdad);
+      const ast = valorNum(fibAst);
+      const alt = valorNum(fibAlt);
+      const plaq = valorNum(fibPlaq);
+
+      // ALT y plaquetas deben ser > 0 (van en raíz y en el denominador)
+      if (edad === null || ast === null || alt === null || plaq === null || alt <= 0 || plaq <= 0) {
+        fibResultado.className = 'resultado incompleto';
+        fibResultado.querySelector('.puntos').textContent = '—';
+        fibResultado.querySelector('.interpretacion').textContent = 'Completa edad, AST, ALT y plaquetas';
+        fibResultado.querySelector('.detalle').textContent = '';
+        return;
+      }
+
+      const fib = (edad * ast) / (plaq * Math.sqrt(alt));
+
+      // Corte inferior: 2,0 si ≥ 65 años; 1,30 en el resto. Corte superior: 2,67
+      const corteInf = edad >= 65 ? 2.0 : 1.30;
+      let banda, categoria, detalle;
+      if (fib < corteInf) {
+        banda = 'riesgo-bajo';  categoria = 'Fibrosis avanzada improbable';
+        detalle = 'Por debajo del corte inferior (' + (edad >= 65 ? '2,0 en ≥ 65 años' : '1,30') + ').';
+      } else if (fib <= 2.67) {
+        banda = 'riesgo-medio'; categoria = 'Indeterminado';
+        detalle = 'Zona gris (' + (edad >= 65 ? '2,0' : '1,30') + '–2,67): valorar prueba adicional (elastografía).';
+      } else {
+        banda = 'riesgo-alto';  categoria = 'Fibrosis avanzada probable';
+        detalle = 'Por encima de 2,67: valorar derivación / estudio de fibrosis.';
+      }
+
+      fibResultado.className = 'resultado ' + banda;
+      fibResultado.querySelector('.puntos').textContent = 'FIB-4 = ' + fib.toFixed(2).replace('.', ',');
+      fibResultado.querySelector('.interpretacion').textContent = categoria;
+      fibResultado.querySelector('.detalle').textContent = detalle;
+    }
+
+    [fibEdad, fibAst, fibAlt, fibPlaq].forEach(inp => inp.addEventListener('input', actualizarFib));
+    fibBorrar.addEventListener('click', function () {
+      [fibEdad, fibAst, fibAlt, fibPlaq].forEach(inp => inp.value = '');
+      actualizarFib();
+    });
+  </script>
+</body>
+</html>
