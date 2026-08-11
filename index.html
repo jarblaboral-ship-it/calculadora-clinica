@@ -931,13 +931,110 @@
     </section>
 
     <section class="area" id="hepatico">
-      <div class="proximamente">
-        <h2>Hepático</h2>
-        <p>Próximamente. Scores previstos en esta área:</p>
-        <ul>
-          <li>MELD — enfermedad hepática (variante a indicar: MELD, MELD-Na…).</li>
-          <li>FIB-4 — fibrosis hepática.</li>
-        </ul>
+      <!-- ---------- MELD 3.0 ---------- -->
+      <div class="score" id="meld3">
+        <h2>MELD 3.0</h2>
+        <p class="subtitulo">Model for End-Stage Liver Disease, versión 3.0 (Kim 2021). Estima la mortalidad a 90 días en enfermedad hepática terminal. Introduce los valores.</p>
+
+        <!-- Sexo (aporta 1,33 si mujer) -->
+        <div class="grupo-titulo">Sexo</div>
+        <div class="segmento" id="meld-sexo">
+          <button class="marcado" data-mujer="0">Hombre</button>
+          <button data-mujer="1">Mujer</button>
+        </div>
+
+        <!-- Analítica -->
+        <div class="grupo-titulo">Analítica</div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Bilirrubina</span><span class="nota-criterio">mg/dL (µmol/L ÷ 17,1)</span></span>
+          <input type="number" id="meld-bili" min="0" max="60" step="0.1" inputmode="decimal" placeholder="—">
+        </div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">INR</span></span>
+          <input type="number" id="meld-inr" min="0.5" max="20" step="0.1" inputmode="decimal" placeholder="—">
+        </div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Creatinina</span><span class="nota-criterio">mg/dL (µmol/L ÷ 88,4) · tope 3,0</span></span>
+          <input type="number" id="meld-creat" min="0" max="20" step="0.1" inputmode="decimal" placeholder="—">
+        </div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Sodio</span><span class="nota-criterio">mmol/L · se acota a 125–137</span></span>
+          <input type="number" id="meld-na" min="100" max="170" inputmode="numeric" placeholder="—">
+        </div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Albúmina</span><span class="nota-criterio">g/dL (g/L ÷ 10) · se acota a 1,5–3,5</span></span>
+          <input type="number" id="meld-alb" min="0" max="7" step="0.1" inputmode="decimal" placeholder="—">
+        </div>
+
+        <!-- Diálisis -->
+        <div class="grupo-titulo">Diálisis</div>
+        <button class="criterio" id="meld-dialisis">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Diálisis ≥ 2 veces en la última semana (o CVVH 24 h)</span>
+            <span class="nota-criterio">Fija la creatinina en 3,0 mg/dL.</span></span>
+        </button>
+
+        <!-- Resultado -->
+        <div class="resultado incompleto" id="meld-resultado">
+          <p class="puntos">— puntos</p>
+          <p class="interpretacion">Completa bilirrubina, INR, creatinina, sodio y albúmina</p>
+          <p class="detalle"></p>
+        </div>
+
+        <button class="btn-borrar" id="meld-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Kim WR, et al. <em>MELD 3.0: The Model for
+          End-Stage Liver Disease Updated for the Modern Era.</em> Gastroenterology
+          2021;161(6):1887–1895. Topes de la fuente: valores &lt; 1 se fijan en 1; creatinina
+          máx. 3,0 mg/dL; sodio 125–137; albúmina 1,5–3,5. La mortalidad por tramos es
+          <strong>orientativa</strong>.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+
+      <!-- ---------- FIB-4 ---------- -->
+      <div class="score" id="fib4">
+        <h2>FIB-4</h2>
+        <p class="subtitulo">Índice no invasivo de fibrosis hepática. Fórmula: (edad × AST) / (plaquetas × √ALT).</p>
+
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Edad</span><span class="nota-criterio">años</span></span>
+          <input type="number" id="fib-edad" min="0" max="120" inputmode="numeric" placeholder="—">
+        </div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">AST (GOT)</span><span class="nota-criterio">U/L</span></span>
+          <input type="number" id="fib-ast" min="0" max="5000" inputmode="numeric" placeholder="—">
+        </div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">ALT (GPT)</span><span class="nota-criterio">U/L</span></span>
+          <input type="number" id="fib-alt" min="0" max="5000" inputmode="numeric" placeholder="—">
+        </div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Plaquetas</span><span class="nota-criterio">×10⁹/L (= ×10³/µL)</span></span>
+          <input type="number" id="fib-plaq" min="0" max="1000" inputmode="numeric" placeholder="—">
+        </div>
+
+        <div class="resultado incompleto" id="fib-resultado">
+          <p class="puntos">—</p>
+          <p class="interpretacion">Completa edad, AST, ALT y plaquetas</p>
+          <p class="detalle"></p>
+        </div>
+
+        <button class="btn-borrar" id="fib-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Sterling RK, et al. <em>Development of a simple
+          noninvasive index to predict significant fibrosis in patients with HIV/HCV
+          coinfection.</em> Hepatology 2006;43:1317–1325. Cortes mostrados (1,30 / 2,67) de uso
+          habitual en MASLD/NAFLD; Sterling propuso 1,45 / 3,25. En ≥ 65 años el corte inferior
+          sube a 2,0 para reducir falsos positivos.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
       </div>
     </section>
 
@@ -1874,6 +1971,145 @@
       sofaSoporteBtns.forEach((b, i) => b.classList.toggle('marcado', i === 0));
       sofaCardioBtns.forEach((b, i) => b.classList.toggle('marcado', i === 0));
       actualizarSofa();
+    });
+
+    // Acota un valor entre un mínimo y un máximo
+    function acotar(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+    /* ===================== MELD 3.0 ===================== */
+    const meldSexoBtns = document.querySelectorAll('#meld-sexo button');
+    const meldBili = document.getElementById('meld-bili');
+    const meldInr = document.getElementById('meld-inr');
+    const meldCreat = document.getElementById('meld-creat');
+    const meldNa = document.getElementById('meld-na');
+    const meldAlb = document.getElementById('meld-alb');
+    const meldDialisis = document.getElementById('meld-dialisis');
+    const meldResultado = document.getElementById('meld-resultado');
+    const meldBorrar = document.getElementById('meld-borrar');
+
+    // Mortalidad a 90 días orientativa por tramos (literatura MELD)
+    function meldTramo(s) {
+      if (s <= 9)  return { banda: 'riesgo-bajo',  mort: '~1,9 %' };
+      if (s <= 19) return { banda: 'riesgo-medio', mort: '~6 %' };
+      if (s <= 29) return { banda: 'riesgo-medio', mort: '~20 %' };
+      if (s <= 39) return { banda: 'riesgo-alto',  mort: '~52 %' };
+      return              { banda: 'riesgo-alto',  mort: '~71 %' };
+    }
+
+    function actualizarMeld() {
+      const dialisis = meldDialisis.classList.contains('marcado');
+      const bili = valorNum(meldBili);
+      const inr = valorNum(meldInr);
+      const creatRaw = valorNum(meldCreat);
+      const na = valorNum(meldNa);
+      const alb = valorNum(meldAlb);
+
+      // La creatinina puede venir de diálisis (se fija en 3,0); si no, es obligatoria
+      const faltaCreat = !dialisis && creatRaw === null;
+      if (bili === null || inr === null || na === null || alb === null || faltaCreat) {
+        meldResultado.className = 'resultado incompleto';
+        meldResultado.querySelector('.puntos').textContent = '— puntos';
+        meldResultado.querySelector('.interpretacion').textContent = 'Completa bilirrubina, INR, creatinina, sodio y albúmina';
+        meldResultado.querySelector('.detalle').textContent = '';
+        return;
+      }
+
+      // Topes de la fuente
+      const female = document.querySelector('#meld-sexo .marcado').dataset.mujer === '1' ? 1 : 0;
+      const b = Math.max(1, bili);
+      const i = Math.max(1, inr);
+      const c = dialisis ? 3.0 : acotar(creatRaw, 1, 3.0);
+      const n = acotar(na, 125, 137);
+      const a = acotar(alb, 1.5, 3.5);
+      const L = Math.log;
+
+      let raw = 1.33 * female
+        + 4.56 * L(b)
+        + 0.82 * (137 - n)
+        - 0.24 * (137 - n) * L(b)
+        + 9.09 * L(i)
+        + 11.14 * L(c)
+        + 1.85 * (3.5 - a)
+        - 1.83 * (3.5 - a) * L(c)
+        + 6;
+
+      const score = Math.min(40, Math.round(raw));
+      const info = meldTramo(score);
+
+      meldResultado.className = 'resultado ' + info.banda;
+      meldResultado.querySelector('.puntos').textContent = score + ' / 40 puntos';
+      meldResultado.querySelector('.interpretacion').textContent = 'Mortalidad estimada a 90 días ≈ ' + info.mort;
+      meldResultado.querySelector('.detalle').textContent = 'Estimación orientativa (MELD 3.0); interpretar en el contexto clínico.';
+    }
+
+    [meldBili, meldInr, meldCreat, meldNa, meldAlb].forEach(inp => inp.addEventListener('input', actualizarMeld));
+    meldSexoBtns.forEach(function (boton) {
+      boton.addEventListener('click', function () {
+        meldSexoBtns.forEach(b => b.classList.remove('marcado'));
+        boton.classList.add('marcado');
+        actualizarMeld();
+      });
+    });
+    meldDialisis.addEventListener('click', function () {
+      meldDialisis.classList.toggle('marcado');
+      actualizarMeld();
+    });
+    meldBorrar.addEventListener('click', function () {
+      [meldBili, meldInr, meldCreat, meldNa, meldAlb].forEach(inp => inp.value = '');
+      meldSexoBtns.forEach((b, idx) => b.classList.toggle('marcado', idx === 0));
+      meldDialisis.classList.remove('marcado');
+      actualizarMeld();
+    });
+
+    /* ===================== FIB-4 ===================== */
+    const fibEdad = document.getElementById('fib-edad');
+    const fibAst = document.getElementById('fib-ast');
+    const fibAlt = document.getElementById('fib-alt');
+    const fibPlaq = document.getElementById('fib-plaq');
+    const fibResultado = document.getElementById('fib-resultado');
+    const fibBorrar = document.getElementById('fib-borrar');
+
+    function actualizarFib() {
+      const edad = valorNum(fibEdad);
+      const ast = valorNum(fibAst);
+      const alt = valorNum(fibAlt);
+      const plaq = valorNum(fibPlaq);
+
+      // ALT y plaquetas deben ser > 0 (van en raíz y en el denominador)
+      if (edad === null || ast === null || alt === null || plaq === null || alt <= 0 || plaq <= 0) {
+        fibResultado.className = 'resultado incompleto';
+        fibResultado.querySelector('.puntos').textContent = '—';
+        fibResultado.querySelector('.interpretacion').textContent = 'Completa edad, AST, ALT y plaquetas';
+        fibResultado.querySelector('.detalle').textContent = '';
+        return;
+      }
+
+      const fib = (edad * ast) / (plaq * Math.sqrt(alt));
+
+      // Corte inferior: 2,0 si ≥ 65 años; 1,30 en el resto. Corte superior: 2,67
+      const corteInf = edad >= 65 ? 2.0 : 1.30;
+      let banda, categoria, detalle;
+      if (fib < corteInf) {
+        banda = 'riesgo-bajo';  categoria = 'Fibrosis avanzada improbable';
+        detalle = 'Por debajo del corte inferior (' + (edad >= 65 ? '2,0 en ≥ 65 años' : '1,30') + ').';
+      } else if (fib <= 2.67) {
+        banda = 'riesgo-medio'; categoria = 'Indeterminado';
+        detalle = 'Zona gris (' + (edad >= 65 ? '2,0' : '1,30') + '–2,67): valorar prueba adicional (elastografía).';
+      } else {
+        banda = 'riesgo-alto';  categoria = 'Fibrosis avanzada probable';
+        detalle = 'Por encima de 2,67: valorar derivación / estudio de fibrosis.';
+      }
+
+      fibResultado.className = 'resultado ' + banda;
+      fibResultado.querySelector('.puntos').textContent = 'FIB-4 = ' + fib.toFixed(2).replace('.', ',');
+      fibResultado.querySelector('.interpretacion').textContent = categoria;
+      fibResultado.querySelector('.detalle').textContent = detalle;
+    }
+
+    [fibEdad, fibAst, fibAlt, fibPlaq].forEach(inp => inp.addEventListener('input', actualizarFib));
+    fibBorrar.addEventListener('click', function () {
+      [fibEdad, fibAst, fibAlt, fibPlaq].forEach(inp => inp.value = '');
+      actualizarFib();
     });
   </script>
 </body>
