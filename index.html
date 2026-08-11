@@ -888,12 +888,81 @@
     </section>
 
     <section class="area" id="comorbilidad">
-      <div class="proximamente">
-        <h2>Comorbilidad</h2>
-        <p>Próximamente. Scores previstos en esta área:</p>
-        <ul>
-          <li>Índice de Charlson — comorbilidad (con o sin ajuste por edad).</li>
-        </ul>
+      <!-- ---------- Índice de Charlson (ajustado por edad) ---------- -->
+      <div class="score" id="charlson">
+        <h2>Índice de Charlson</h2>
+        <p class="subtitulo">Comorbilidad y su peso pronóstico. Versión <strong>ajustada por edad</strong>. Marca las condiciones presentes.</p>
+
+        <!-- Edad: +1 por década a partir de los 50 -->
+        <div class="grupo-titulo">Edad</div>
+        <div class="campo-num">
+          <label for="chl-edad">Edad (años)</label>
+          <input type="number" id="chl-edad" min="0" max="120" inputmode="numeric" placeholder="—">
+        </div>
+        <p class="nota-criterio" style="margin:-2px 0 4px;">Suma: 50–59 +1 · 60–69 +2 · 70–79 +3 · 80–89 +4 · ≥90 +5.</p>
+
+        <!-- Condiciones de peso 1 -->
+        <div class="grupo-titulo">Condiciones (peso 1)</div>
+        <button class="criterio" data-chl-pts="1"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">Infarto de miocardio</span></span><span class="puntos-criterio">+1</span></button>
+        <button class="criterio" data-chl-pts="1"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">Insuficiencia cardiaca congestiva</span></span><span class="puntos-criterio">+1</span></button>
+        <button class="criterio" data-chl-pts="1"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">Enfermedad vascular periférica</span></span><span class="puntos-criterio">+1</span></button>
+        <button class="criterio" data-chl-pts="1"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">Enfermedad cerebrovascular</span><span class="nota-criterio">ACV con secuela leve o AIT.</span></span><span class="puntos-criterio">+1</span></button>
+        <button class="criterio" data-chl-pts="1"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">Demencia</span></span><span class="puntos-criterio">+1</span></button>
+        <button class="criterio" data-chl-pts="1"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">Enfermedad pulmonar crónica</span></span><span class="puntos-criterio">+1</span></button>
+        <button class="criterio" data-chl-pts="1"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">Enfermedad del tejido conectivo / reumatológica</span></span><span class="puntos-criterio">+1</span></button>
+        <button class="criterio" data-chl-pts="1"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">Úlcera péptica</span></span><span class="puntos-criterio">+1</span></button>
+
+        <!-- Condiciones de peso 2 -->
+        <div class="grupo-titulo">Condiciones (peso 2)</div>
+        <button class="criterio" data-chl-pts="2"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">Hemiplejía o paraplejía</span></span><span class="puntos-criterio">+2</span></button>
+        <button class="criterio" data-chl-pts="2"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">Enfermedad renal moderada-grave</span></span><span class="puntos-criterio">+2</span></button>
+
+        <!-- Grupos mutuamente excluyentes (evitan doble conteo) -->
+        <div class="grupo-titulo">Diabetes</div>
+        <div class="segmento" id="chl-diabetes">
+          <button class="marcado" data-pts="0">Ninguna</button>
+          <button data-pts="1">Sin complicaciones (+1)</button>
+          <button data-pts="2">Órgano diana (+2)</button>
+        </div>
+
+        <div class="grupo-titulo">Hepatopatía</div>
+        <div class="segmento" id="chl-higado">
+          <button class="marcado" data-pts="0">Ninguna</button>
+          <button data-pts="1">Leve (+1)</button>
+          <button data-pts="3">Moderada-grave (+3)</button>
+        </div>
+
+        <div class="grupo-titulo">Neoplasia</div>
+        <div class="segmento" id="chl-tumor">
+          <button class="marcado" data-pts="0">Ninguna</button>
+          <button data-pts="2">Sin metástasis (+2)</button>
+          <button data-pts="6">Metastásica (+6)</button>
+        </div>
+        <p class="nota-criterio" style="margin:2px 0 4px;">Neoplasia sin metástasis incluye tumor sólido, leucemia y linfoma.</p>
+
+        <!-- Peso 6 -->
+        <div class="grupo-titulo">Condiciones (peso 6)</div>
+        <button class="criterio" data-chl-pts="6"><span class="check">✓</span><span class="texto-criterio"><span class="titulo-criterio">SIDA</span></span><span class="puntos-criterio">+6</span></button>
+
+        <!-- Resultado -->
+        <div class="resultado riesgo-bajo" id="chl-resultado">
+          <p class="puntos">0 puntos</p>
+          <p class="interpretacion">Sin comorbilidad</p>
+          <p class="detalle">Supervivencia estimada a 10 años ≈ 98 % (orientativo).</p>
+        </div>
+
+        <button class="btn-borrar" id="chl-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Charlson ME, et al. <em>A new method of
+          classifying prognostic comorbidity in longitudinal studies.</em> J Chronic Dis
+          1987;40:373–383 (pesos). Ajuste por edad: Charlson M, et al. J Clin Epidemiol 1994.
+          La supervivencia estimada a 10 años se calcula con la fórmula de Charlson
+          (0,983<sup>exp(puntuación·0,9)</sup>) y es <strong>orientativa</strong>.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
       </div>
     </section>
 
@@ -1306,6 +1375,84 @@
     paduaBorrar.addEventListener('click', function () {
       paduaCriterios.forEach(c => c.classList.remove('marcado'));
       actualizarPadua();
+    });
+
+    /* ===================== Índice de Charlson ===================== */
+    // Versión ajustada por edad (+1 por década desde los 50). Tres grupos
+    // (diabetes, hepatopatía, neoplasia) son selectores mutuamente excluyentes
+    // para evitar el doble conteo.
+    const chlEdad = document.getElementById('chl-edad');
+    const chlToggles = document.querySelectorAll('#charlson [data-chl-pts]');
+    const chlGrupos = document.querySelectorAll('#charlson .segmento');
+    const chlResultado = document.getElementById('chl-resultado');
+    const chlBorrar = document.getElementById('chl-borrar');
+
+    // Puntos por edad: 0 si <50; +1 por cada década a partir de 50 (máx. 5)
+    function puntosEdadCharlson(edad) {
+      if (isNaN(edad) || edad < 50) return 0;
+      return Math.min(5, Math.floor(edad / 10) - 4);
+    }
+
+    // Devuelve los puntos del botón activo de un grupo segmentado
+    function valorGrupo(grupo) {
+      const activo = grupo.querySelector('.marcado');
+      return activo ? parseInt(activo.dataset.pts, 10) : 0;
+    }
+
+    function actualizarCharlson() {
+      let total = puntosEdadCharlson(parseInt(chlEdad.value, 10));
+      chlToggles.forEach(function (c) {
+        if (c.classList.contains('marcado')) total += parseInt(c.dataset.chlPts, 10);
+      });
+      chlGrupos.forEach(function (g) { total += valorGrupo(g); });
+
+      // Categoría de gravedad y banda de color
+      let banda, categoria;
+      if (total === 0)      { banda = 'riesgo-bajo';  categoria = 'Sin comorbilidad'; }
+      else if (total <= 2)  { banda = 'riesgo-bajo';  categoria = 'Comorbilidad leve'; }
+      else if (total <= 4)  { banda = 'riesgo-medio'; categoria = 'Comorbilidad moderada'; }
+      else                  { banda = 'riesgo-alto';  categoria = 'Comorbilidad grave'; }
+
+      // Supervivencia estimada a 10 años (fórmula de Charlson), orientativa
+      const superv = Math.round(Math.pow(0.983, Math.exp(total * 0.9)) * 100);
+
+      chlResultado.className = 'resultado ' + banda;
+      chlResultado.querySelector('.puntos').textContent = etiquetaPuntos(total);
+      chlResultado.querySelector('.interpretacion').textContent = categoria;
+      chlResultado.querySelector('.detalle').textContent =
+        'Supervivencia estimada a 10 años ≈ ' + superv + ' % (orientativo).';
+    }
+
+    // Recalcular al cambiar la edad
+    chlEdad.addEventListener('input', actualizarCharlson);
+
+    // Toggles de condiciones
+    chlToggles.forEach(function (criterio) {
+      criterio.addEventListener('click', function () {
+        criterio.classList.toggle('marcado');
+        actualizarCharlson();
+      });
+    });
+
+    // Grupos segmentados mutuamente excluyentes
+    chlGrupos.forEach(function (grupo) {
+      grupo.querySelectorAll('button').forEach(function (boton) {
+        boton.addEventListener('click', function () {
+          grupo.querySelectorAll('button').forEach(b => b.classList.remove('marcado'));
+          boton.classList.add('marcado');
+          actualizarCharlson();
+        });
+      });
+    });
+
+    // Borrar: edad, toggles y grupos vuelven a "Ninguna" (primer botón)
+    chlBorrar.addEventListener('click', function () {
+      chlEdad.value = '';
+      chlToggles.forEach(c => c.classList.remove('marcado'));
+      chlGrupos.forEach(function (g) {
+        g.querySelectorAll('button').forEach((b, i) => b.classList.toggle('marcado', i === 0));
+      });
+      actualizarCharlson();
     });
   </script>
 </body>
