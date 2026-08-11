@@ -259,6 +259,9 @@
       background: #eef3fb;
       color: var(--azul);
     }
+    /* Variante vertical: opciones apiladas con texto largo (p. ej. SOFA cardiovascular) */
+    .segmento.vertical { flex-direction: column; }
+    .segmento.vertical button { text-align: left; }
 
     /* Puntos que aporta cada criterio, alineados a la derecha */
     .criterio .puntos-criterio {
@@ -1096,12 +1099,92 @@
         </div>
       </div>
 
-      <!-- Score aún pendiente en esta área -->
-      <div class="proximamente" style="margin-top:18px;">
-        <h2>Pendiente en esta área</h2>
-        <ul>
-          <li>SOFA — disfunción orgánica en contexto de sepsis.</li>
-        </ul>
+      <!-- ---------- SOFA ---------- -->
+      <div class="score" id="sofa">
+        <h2>SOFA</h2>
+        <p class="subtitulo">Sequential Organ Failure Assessment. Disfunción orgánica (6 sistemas, 0–4 cada uno). Todas las subescalas proceden de Vincent 1996. Introduce los valores.</p>
+
+        <!-- Respiración -->
+        <div class="grupo-titulo">Respiración — PaO₂/FiO₂</div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">PaO₂</span><span class="nota-criterio">mmHg</span></span>
+          <input type="number" id="sofa-pao2" min="0" max="700" inputmode="numeric" placeholder="—">
+          <span class="subpuntos" id="sofa-resp-p">–</span>
+        </div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">FiO₂</span><span class="nota-criterio">% (aire ambiente = 21)</span></span>
+          <input type="number" id="sofa-fio2" min="21" max="100" inputmode="numeric" placeholder="—">
+          <span class="subpuntos" style="visibility:hidden;">–</span>
+        </div>
+        <p class="nota-criterio" id="sofa-ratio" style="margin:-2px 0 6px;">Cociente PaO₂/FiO₂: —</p>
+        <div class="segmento" id="sofa-soporte">
+          <button class="marcado" data-sop="0">Sin soporte</button>
+          <button data-sop="1">Soporte respiratorio (ventilación/CPAP)</button>
+        </div>
+        <p class="nota-criterio" style="margin:2px 0 4px;">Las puntuaciones 3 y 4 (cociente &lt; 200 y &lt; 100) requieren soporte respiratorio.</p>
+
+        <!-- Coagulación -->
+        <div class="grupo-titulo">Coagulación — plaquetas</div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Plaquetas</span><span class="nota-criterio">×10³/µL</span></span>
+          <input type="number" id="sofa-plaq" min="0" max="1000" inputmode="numeric" placeholder="—">
+          <span class="subpuntos" id="sofa-coag-p">–</span>
+        </div>
+
+        <!-- Hígado -->
+        <div class="grupo-titulo">Hígado — bilirrubina</div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Bilirrubina</span><span class="nota-criterio">mg/dL (tramos: 1,2 · 2,0 · 6,0 · 12,0 → ≈ 20 · 33 · 102 · 204 µmol/L)</span></span>
+          <input type="number" id="sofa-bili" min="0" max="60" step="0.1" inputmode="decimal" placeholder="—">
+          <span class="subpuntos" id="sofa-hep-p">–</span>
+        </div>
+
+        <!-- Cardiovascular -->
+        <div class="grupo-titulo">Cardiovascular — TAM / vasopresores (µg/kg/min)</div>
+        <div class="segmento vertical" id="sofa-cardio">
+          <button class="marcado" data-pts="0">TAM ≥ 70 mmHg</button>
+          <button data-pts="1">TAM &lt; 70 mmHg</button>
+          <button data-pts="2">Dopamina ≤ 5 o dobutamina (cualquier dosis)</button>
+          <button data-pts="3">Dopamina &gt; 5, o adrenalina ≤ 0,1, o noradrenalina ≤ 0,1</button>
+          <button data-pts="4">Dopamina &gt; 15, o adrenalina &gt; 0,1, o noradrenalina &gt; 0,1</button>
+        </div>
+
+        <!-- SNC -->
+        <div class="grupo-titulo">SNC — Glasgow</div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Escala de Glasgow</span><span class="nota-criterio">3–15</span></span>
+          <input type="number" id="sofa-glasgow" min="3" max="15" inputmode="numeric" placeholder="—">
+          <span class="subpuntos" id="sofa-snc-p">–</span>
+        </div>
+
+        <!-- Renal -->
+        <div class="grupo-titulo">Renal — creatinina</div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Creatinina</span><span class="nota-criterio">mg/dL (tramos: 1,2 · 2,0 · 3,5 · 5,0 → ≈ 110 · 171 · 300 · 440 µmol/L)</span></span>
+          <input type="number" id="sofa-creat" min="0" max="20" step="0.1" inputmode="decimal" placeholder="—">
+          <span class="subpuntos" id="sofa-ren-p">–</span>
+        </div>
+        <p class="nota-criterio" style="margin:2px 0 4px;">Considerar: diuresis &lt; 500 mL/día puntúa 3 y &lt; 200 mL/día puntúa 4 (no se calcula automáticamente).</p>
+
+        <!-- Resultado -->
+        <div class="resultado riesgo-bajo" id="sofa-resultado">
+          <p class="puntos">0 / 24 puntos</p>
+          <p class="interpretacion">Sin disfunción orgánica</p>
+          <p class="detalle">A mayor puntuación, mayor mortalidad (orientativo).</p>
+        </div>
+
+        <button class="btn-borrar" id="sofa-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Vincent JL, et al. <em>The SOFA (Sepsis-related
+          Organ Failure Assessment) score to describe organ dysfunction/failure.</em>
+          Intensive Care Med 1996;22:707–710 (todas las subescalas). En Sepsis-3 un aumento
+          agudo ≥ 2 puntos define disfunción orgánica. La mortalidad por tramo es
+          <strong>orientativa</strong>.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
       </div>
     </section>
   </main>
@@ -1689,6 +1772,108 @@
       n2OxBtns.forEach((b, i) => b.classList.toggle('marcado', i === 0));
       n2AcvpuBtns.forEach((b, i) => b.classList.toggle('marcado', i === 0));
       actualizarNews2();
+    });
+
+    /* ===================== SOFA ===================== */
+    const sofaPao2 = document.getElementById('sofa-pao2');
+    const sofaFio2 = document.getElementById('sofa-fio2');
+    const sofaPlaq = document.getElementById('sofa-plaq');
+    const sofaBili = document.getElementById('sofa-bili');
+    const sofaGlasgow = document.getElementById('sofa-glasgow');
+    const sofaCreat = document.getElementById('sofa-creat');
+    const sofaSoporteBtns = document.querySelectorAll('#sofa-soporte button');
+    const sofaCardio = document.getElementById('sofa-cardio');
+    const sofaCardioBtns = sofaCardio.querySelectorAll('button');
+    const sofaRatio = document.getElementById('sofa-ratio');
+    const sofaResultado = document.getElementById('sofa-resultado');
+    const sofaBorrar = document.getElementById('sofa-borrar');
+
+    // Bandas por subescala (Vincent 1996)
+    function bandaCoag(v)    { if (v >= 150) return 0; if (v >= 100) return 1; if (v >= 50) return 2; if (v >= 20) return 3; return 4; }
+    function bandaBili(v)    { if (v < 1.2) return 0; if (v < 2.0) return 1; if (v < 6.0) return 2; if (v < 12.0) return 3; return 4; }
+    function bandaCreat(v)   { if (v < 1.2) return 0; if (v < 2.0) return 1; if (v < 3.5) return 2; if (v < 5.0) return 3; return 4; }
+    function bandaGlasgow(v) { if (v >= 15) return 0; if (v >= 13) return 1; if (v >= 10) return 2; if (v >= 6) return 3; return 4; }
+
+    // Respiración: cociente PaO2/FiO2; las puntuaciones 3 y 4 exigen soporte
+    function bandaResp(pao2, fio2, soporte) {
+      if (pao2 === null || fio2 === null || fio2 <= 0) return { score: null, ratio: null };
+      const ratio = pao2 / (fio2 / 100);
+      let score;
+      if (ratio >= 400)      score = 0;
+      else if (ratio >= 300) score = 1;
+      else if (ratio >= 200) score = 2;
+      else if (ratio >= 100) score = soporte ? 3 : 2;
+      else                   score = soporte ? 4 : 2;
+      return { score: score, ratio: ratio };
+    }
+
+    function actualizarSofa() {
+      const soporte = document.querySelector('#sofa-soporte .marcado').dataset.sop === '1';
+
+      // Respiración
+      const resp = bandaResp(valorNum(sofaPao2), valorNum(sofaFio2), soporte);
+      pintarSubpuntos('sofa-resp-p', resp.score);
+      sofaRatio.textContent = 'Cociente PaO₂/FiO₂: ' + (resp.ratio === null ? '—' : Math.round(resp.ratio));
+
+      // Resto de subescalas numéricas
+      const plv = valorNum(sofaPlaq);    const coagP = plv === null ? null : bandaCoag(plv);
+      const biv = valorNum(sofaBili);    const hepP  = biv === null ? null : bandaBili(biv);
+      const glv = valorNum(sofaGlasgow); const sncP  = glv === null ? null : bandaGlasgow(glv);
+      const crv = valorNum(sofaCreat);   const renP  = crv === null ? null : bandaCreat(crv);
+
+      pintarSubpuntos('sofa-coag-p', coagP);
+      pintarSubpuntos('sofa-hep-p', hepP);
+      pintarSubpuntos('sofa-snc-p', sncP);
+      pintarSubpuntos('sofa-ren-p', renP);
+
+      // Cardiovascular (selección)
+      const cardioP = valorGrupo(sofaCardio);
+
+      // Total (los vacíos cuentan 0)
+      let total = cardioP;
+      [resp.score, coagP, hepP, sncP, renP].forEach(function (p) { if (p !== null) total += p; });
+
+      // Categoría orientativa por total
+      let banda, categoria;
+      if (total === 0)      { banda = 'riesgo-bajo';  categoria = 'Sin disfunción orgánica'; }
+      else if (total <= 6)  { banda = 'riesgo-bajo';  categoria = 'Disfunción leve-moderada'; }
+      else if (total <= 12) { banda = 'riesgo-medio'; categoria = 'Disfunción moderada-grave'; }
+      else                  { banda = 'riesgo-alto';  categoria = 'Disfunción grave'; }
+
+      sofaResultado.className = 'resultado ' + banda;
+      sofaResultado.querySelector('.puntos').textContent = total + ' / 24 puntos';
+      sofaResultado.querySelector('.interpretacion').textContent = categoria;
+      sofaResultado.querySelector('.detalle').textContent =
+        'A mayor puntuación, mayor mortalidad (orientativo). En Sepsis-3, un aumento agudo ≥ 2 define disfunción orgánica.';
+    }
+
+    // Recalcular al escribir en los campos numéricos
+    [sofaPao2, sofaFio2, sofaPlaq, sofaBili, sofaGlasgow, sofaCreat].forEach(function (inp) {
+      inp.addEventListener('input', actualizarSofa);
+    });
+    // Selector de soporte respiratorio
+    sofaSoporteBtns.forEach(function (boton) {
+      boton.addEventListener('click', function () {
+        sofaSoporteBtns.forEach(b => b.classList.remove('marcado'));
+        boton.classList.add('marcado');
+        actualizarSofa();
+      });
+    });
+    // Selector cardiovascular (5 niveles)
+    sofaCardioBtns.forEach(function (boton) {
+      boton.addEventListener('click', function () {
+        sofaCardioBtns.forEach(b => b.classList.remove('marcado'));
+        boton.classList.add('marcado');
+        actualizarSofa();
+      });
+    });
+
+    // Borrar: vacía campos y restablece selectores al nivel 0
+    sofaBorrar.addEventListener('click', function () {
+      [sofaPao2, sofaFio2, sofaPlaq, sofaBili, sofaGlasgow, sofaCreat].forEach(inp => inp.value = '');
+      sofaSoporteBtns.forEach((b, i) => b.classList.toggle('marcado', i === 0));
+      sofaCardioBtns.forEach((b, i) => b.classList.toggle('marcado', i === 0));
+      actualizarSofa();
     });
   </script>
 </body>
