@@ -928,6 +928,146 @@
           Esta herramienta es de apoyo y no sustituye el juicio clínico.
         </div>
       </div>
+
+      <!-- ---------- PESI / sPESI ---------- -->
+      <div class="score" id="pesi">
+        <h2>PESI / sPESI</h2>
+        <p class="subtitulo">Pronóstico del TEP <strong>ya confirmado</strong> (mortalidad a 30 días). Calcula a la vez el PESI original (clases I–V) y el simplificado (sPESI) con los mismos datos.</p>
+
+        <!-- Edad y sexo -->
+        <div class="grupo-titulo">Datos</div>
+        <div class="campo-num">
+          <label for="pesi-edad">Edad (años)</label>
+          <input type="number" id="pesi-edad" min="0" max="120" inputmode="numeric" placeholder="—">
+        </div>
+        <div class="segmento" id="pesi-sexo">
+          <button class="marcado" data-varon="0">Mujer</button>
+          <button data-varon="1">Hombre (+10)</button>
+        </div>
+
+        <!-- Comorbilidades -->
+        <div class="grupo-titulo">Comorbilidades</div>
+        <button class="criterio" data-pesi="30" data-sp="cancer">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Cáncer</span><span class="nota-criterio">PESI +30 · sPESI +1</span></span>
+          <span class="puntos-criterio">+30</span>
+        </button>
+        <button class="criterio" data-pesi="10" data-sp="cardio">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Insuficiencia cardiaca</span><span class="nota-criterio">PESI +10 · sPESI: cardiopulmonar</span></span>
+          <span class="puntos-criterio">+10</span>
+        </button>
+        <button class="criterio" data-pesi="10" data-sp="cardio">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Enfermedad pulmonar crónica</span><span class="nota-criterio">PESI +10 · sPESI: cardiopulmonar</span></span>
+          <span class="puntos-criterio">+10</span>
+        </button>
+
+        <!-- Constantes / exploración (umbrales) -->
+        <div class="grupo-titulo">Constantes y exploración</div>
+        <button class="criterio" data-pesi="20" data-sp="pulso">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Pulso ≥ 110 lpm</span><span class="nota-criterio">PESI +20 · sPESI +1</span></span>
+          <span class="puntos-criterio">+20</span>
+        </button>
+        <button class="criterio" data-pesi="30" data-sp="tas">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">TA sistólica &lt; 100 mmHg</span><span class="nota-criterio">PESI +30 · sPESI +1</span></span>
+          <span class="puntos-criterio">+30</span>
+        </button>
+        <button class="criterio" data-pesi="20" data-sp="sat">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">SatO₂ &lt; 90 %</span><span class="nota-criterio">PESI +20 · sPESI +1</span></span>
+          <span class="puntos-criterio">+20</span>
+        </button>
+        <button class="criterio" data-pesi="20">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Frecuencia respiratoria ≥ 30/min</span><span class="nota-criterio">Solo PESI +20</span></span>
+          <span class="puntos-criterio">+20</span>
+        </button>
+        <button class="criterio" data-pesi="20">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Temperatura &lt; 36 °C</span><span class="nota-criterio">Solo PESI +20</span></span>
+          <span class="puntos-criterio">+20</span>
+        </button>
+        <button class="criterio" data-pesi="60">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Estado mental alterado</span><span class="nota-criterio">Desorientación, letargia, estupor o coma. Solo PESI +60</span></span>
+          <span class="puntos-criterio">+60</span>
+        </button>
+
+        <!-- Resultados: PESI y sPESI -->
+        <div class="resultado incompleto" id="pesi-resultado">
+          <p class="puntos">PESI: —</p>
+          <p class="interpretacion">Introduce la edad para calcular</p>
+          <p class="detalle"></p>
+        </div>
+        <div class="resultado incompleto" id="spesi-resultado" style="margin-top:10px;">
+          <p class="puntos">sPESI: —</p>
+          <p class="interpretacion"></p>
+          <p class="detalle"></p>
+        </div>
+
+        <button class="btn-borrar" id="pesi-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> PESI: Aujesky D, et al. <em>Derivation and
+          validation of a prognostic model for pulmonary embolism.</em> Am J Respir Crit Care
+          Med 2005;172:1041–1046. sPESI: Jiménez D, et al. <em>Simplification of the pulmonary
+          embolism severity index.</em> Arch Intern Med 2010;170:1383–1389. Mortalidad a 30 días
+          por clase, orientativa.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+
+      <!-- ---------- Bova ---------- -->
+      <div class="score" id="bova">
+        <h2>Bova</h2>
+        <p class="subtitulo">Riesgo de complicaciones a 30 días en el TEP <strong>normotenso (hemodinámicamente estable)</strong>. Introduce constantes y marcadores.</p>
+
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">TA sistólica</span><span class="nota-criterio">mmHg · 90–100 → +2</span></span>
+          <input type="number" id="bova-tas" min="40" max="300" inputmode="numeric" placeholder="—">
+          <span class="subpuntos" id="bova-tas-p">–</span>
+        </div>
+        <div class="param">
+          <span class="param-nombre"><span class="titulo-criterio">Frecuencia cardiaca</span><span class="nota-criterio">lpm · ≥ 110 → +1</span></span>
+          <input type="number" id="bova-fc" min="0" max="250" inputmode="numeric" placeholder="—">
+          <span class="subpuntos" id="bova-fc-p">–</span>
+        </div>
+
+        <div class="grupo-titulo">Marcadores</div>
+        <button class="criterio" data-bova="2">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Disfunción del ventrículo derecho</span><span class="nota-criterio">En ecocardiograma o angio-TC.</span></span>
+          <span class="puntos-criterio">+2</span>
+        </button>
+        <button class="criterio" data-bova="2">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Troponina cardiaca elevada</span></span>
+          <span class="puntos-criterio">+2</span>
+        </button>
+
+        <div class="resultado riesgo-bajo" id="bova-resultado">
+          <p class="puntos">0 / 7 puntos</p>
+          <p class="interpretacion">Estadio I</p>
+          <p class="detalle">Complicaciones a 30 días ~4,4 % (orientativo).</p>
+        </div>
+
+        <button class="btn-borrar" id="bova-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Bova C, et al. <em>Identification of
+          intermediate-risk patients with acute symptomatic pulmonary embolism.</em> Eur Respir
+          J 2014;44:694–703. Aplica al TEP hemodinámicamente estable; las tasas de complicaciones
+          por estadio son orientativas.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
     </section>
 
     <section class="area" id="hepatico">
@@ -2110,6 +2250,140 @@
     fibBorrar.addEventListener('click', function () {
       [fibEdad, fibAst, fibAlt, fibPlaq].forEach(inp => inp.value = '');
       actualizarFib();
+    });
+
+    /* ===================== PESI / sPESI ===================== */
+    // Una tarjeta calcula ambas escalas con los mismos datos. En sPESI, la
+    // insuficiencia cardiaca y la enfermedad pulmonar crónica cuentan como un
+    // único punto "cardiopulmonar" (aunque en PESI sumen +10 cada una).
+    const pesiEdad = document.getElementById('pesi-edad');
+    const pesiSexoBtns = document.querySelectorAll('#pesi-sexo button');
+    const pesiToggles = document.querySelectorAll('#pesi [data-pesi]');
+    const pesiResultado = document.getElementById('pesi-resultado');
+    const spesiResultado = document.getElementById('spesi-resultado');
+    const pesiBorrar = document.getElementById('pesi-borrar');
+
+    // Clase PESI y mortalidad a 30 días (Aujesky 2005)
+    function clasePesi(t) {
+      if (t <= 65)  return { c: 'I',   banda: 'riesgo-bajo',  mort: '≤ 1,6 %',    bajo: true };
+      if (t <= 85)  return { c: 'II',  banda: 'riesgo-bajo',  mort: '1,7–3,5 %',  bajo: true };
+      if (t <= 105) return { c: 'III', banda: 'riesgo-medio', mort: '3,2–7,1 %',  bajo: false };
+      if (t <= 125) return { c: 'IV',  banda: 'riesgo-alto',  mort: '4–11,4 %',   bajo: false };
+      return              { c: 'V',   banda: 'riesgo-alto',  mort: '10–24,5 %',  bajo: false };
+    }
+
+    function actualizarPesi() {
+      const edad = valorNum(pesiEdad);
+      if (edad === null) {
+        pesiResultado.className = 'resultado incompleto';
+        spesiResultado.className = 'resultado incompleto';
+        pesiResultado.querySelector('.puntos').textContent = 'PESI: —';
+        pesiResultado.querySelector('.interpretacion').textContent = 'Introduce la edad para calcular';
+        pesiResultado.querySelector('.detalle').textContent = '';
+        spesiResultado.querySelector('.puntos').textContent = 'sPESI: —';
+        spesiResultado.querySelector('.interpretacion').textContent = '';
+        spesiResultado.querySelector('.detalle').textContent = '';
+        return;
+      }
+
+      const varon = document.querySelector('#pesi-sexo .marcado').dataset.varon === '1';
+
+      // PESI: edad + sexo + criterios marcados
+      let pesiTotal = Math.round(edad) + (varon ? 10 : 0);
+      const spFlags = {};   // marcadores presentes para sPESI
+      pesiToggles.forEach(function (t) {
+        if (t.classList.contains('marcado')) {
+          pesiTotal += parseInt(t.dataset.pesi, 10);
+          if (t.dataset.sp) spFlags[t.dataset.sp] = true;
+        }
+      });
+      const info = clasePesi(pesiTotal);
+      pesiResultado.className = 'resultado ' + info.banda;
+      pesiResultado.querySelector('.puntos').textContent = 'PESI: ' + pesiTotal + ' puntos · Clase ' + info.c;
+      pesiResultado.querySelector('.interpretacion').textContent = 'Mortalidad a 30 días ' + info.mort;
+      pesiResultado.querySelector('.detalle').textContent = info.bajo
+        ? 'Clase I–II: bajo riesgo; candidato a manejo ambulatorio o alta precoz.'
+        : 'Clase III–V: riesgo no bajo; valorar ingreso / vigilancia.';
+
+      // sPESI: 1 punto por ítem; cardiopulmonar = insuf. cardiaca O enf. pulmonar
+      let spesiTotal = (edad > 80 ? 1 : 0);
+      ['cancer', 'cardio', 'pulso', 'tas', 'sat'].forEach(function (f) {
+        if (spFlags[f]) spesiTotal += 1;
+      });
+      const spesiAlto = spesiTotal >= 1;
+      spesiResultado.className = 'resultado ' + (spesiAlto ? 'riesgo-alto' : 'riesgo-bajo');
+      spesiResultado.querySelector('.puntos').textContent = 'sPESI: ' + etiquetaPuntos(spesiTotal);
+      spesiResultado.querySelector('.interpretacion').textContent = spesiAlto ? 'Alto riesgo' : 'Bajo riesgo';
+      spesiResultado.querySelector('.detalle').textContent = spesiAlto
+        ? 'Mortalidad a 30 días ~11 % (orientativo).'
+        : 'Mortalidad a 30 días ~1 % (orientativo).';
+    }
+
+    pesiEdad.addEventListener('input', actualizarPesi);
+    pesiSexoBtns.forEach(function (boton) {
+      boton.addEventListener('click', function () {
+        pesiSexoBtns.forEach(b => b.classList.remove('marcado'));
+        boton.classList.add('marcado');
+        actualizarPesi();
+      });
+    });
+    pesiToggles.forEach(function (t) {
+      t.addEventListener('click', function () {
+        t.classList.toggle('marcado');
+        actualizarPesi();
+      });
+    });
+    pesiBorrar.addEventListener('click', function () {
+      pesiEdad.value = '';
+      pesiSexoBtns.forEach((b, i) => b.classList.toggle('marcado', i === 0));
+      pesiToggles.forEach(t => t.classList.remove('marcado'));
+      actualizarPesi();
+    });
+
+    /* ===================== Bova ===================== */
+    const bovaTas = document.getElementById('bova-tas');
+    const bovaFc = document.getElementById('bova-fc');
+    const bovaToggles = document.querySelectorAll('#bova [data-bova]');
+    const bovaResultado = document.getElementById('bova-resultado');
+    const bovaBorrar = document.getElementById('bova-borrar');
+
+    // TAS 90–100 → 2 (Bova aplica al TEP normotenso); FC ≥ 110 → 1
+    function bandaBovaTas(v) { return (v >= 90 && v <= 100) ? 2 : 0; }
+    function bandaBovaFc(v)  { return v >= 110 ? 1 : 0; }
+
+    function actualizarBova() {
+      const tv = valorNum(bovaTas);  const tp = tv === null ? null : bandaBovaTas(tv);
+      const fv = valorNum(bovaFc);   const fp = fv === null ? null : bandaBovaFc(fv);
+      pintarSubpuntos('bova-tas-p', tp);
+      pintarSubpuntos('bova-fc-p', fp);
+
+      let total = (tp || 0) + (fp || 0);
+      bovaToggles.forEach(function (t) {
+        if (t.classList.contains('marcado')) total += parseInt(t.dataset.bova, 10);
+      });
+
+      let banda, estadio, comp;
+      if (total <= 2)      { banda = 'riesgo-bajo';  estadio = 'Estadio I';   comp = '~4,4 %'; }
+      else if (total <= 4) { banda = 'riesgo-medio'; estadio = 'Estadio II';  comp = '~18 %'; }
+      else                 { banda = 'riesgo-alto';  estadio = 'Estadio III'; comp = '~42 %'; }
+
+      bovaResultado.className = 'resultado ' + banda;
+      bovaResultado.querySelector('.puntos').textContent = total + ' / 7 puntos';
+      bovaResultado.querySelector('.interpretacion').textContent = estadio;
+      bovaResultado.querySelector('.detalle').textContent = 'Complicaciones a 30 días ' + comp + ' (orientativo).';
+    }
+
+    [bovaTas, bovaFc].forEach(inp => inp.addEventListener('input', actualizarBova));
+    bovaToggles.forEach(function (t) {
+      t.addEventListener('click', function () {
+        t.classList.toggle('marcado');
+        actualizarBova();
+      });
+    });
+    bovaBorrar.addEventListener('click', function () {
+      [bovaTas, bovaFc].forEach(inp => inp.value = '');
+      bovaToggles.forEach(t => t.classList.remove('marcado'));
+      actualizarBova();
     });
   </script>
 </body>
