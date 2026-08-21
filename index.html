@@ -1209,6 +1209,117 @@
           Esta herramienta es de apoyo y no sustituye el juicio clínico.
         </div>
       </div>
+
+      <!-- ---------- PE-SARD ---------- -->
+      <div class="score" data-sub="tromb-tep" id="pesard">
+        <h2>PE-SARD</h2>
+        <p class="subtitulo">Riesgo de hemorragia mayor precoz en el TEP agudo. Marca los factores presentes.</p>
+
+        <button class="criterio" data-pesard-pts="1.5">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Síncope</span></span>
+          <span class="puntos-criterio">+1,5</span>
+        </button>
+        <button class="criterio" data-pesard-pts="2.5">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Anemia</span>
+            <span class="nota-criterio">Hemoglobina &lt; 12 g/dL.</span></span>
+          <span class="puntos-criterio">+2,5</span>
+        </button>
+        <button class="criterio" data-pesard-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Disfunción renal</span>
+            <span class="nota-criterio">Filtrado glomerular &lt; 60 mL/min.</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <div class="resultado riesgo-bajo" id="pesard-resultado">
+          <p class="puntos">0 puntos</p>
+          <p class="interpretacion">Riesgo bajo</p>
+          <p class="detalle">Hemorragia mayor precoz ~0,6–1 % (orientativo).</p>
+        </div>
+
+        <button class="btn-borrar" id="pesard-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> de Winter MA, et al. <em>An Original Risk Score
+          to Predict Early Major Bleeding in Acute Pulmonary Embolism: The Syncope, Anemia, Renal
+          Dysfunction (PE-SARD) Bleeding Score.</em> Chest 2022;162(3):690–701. Tasas de
+          hemorragia orientativas.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+
+      <!-- ---------- Hestia ---------- -->
+      <div class="score" data-sub="tromb-tep" id="hestia">
+        <h2>Hestia</h2>
+        <p class="subtitulo">Criterios de exclusión para tratamiento <strong>ambulatorio</strong> del TEP. No es una puntuación: si se marca <strong>cualquier</strong> criterio, el paciente no es candidato a manejo ambulatorio.</p>
+
+        <button class="criterio" data-hestia>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Inestabilidad hemodinámica</span>
+            <span class="nota-criterio">TAS &lt; 100 mmHg con FC &gt; 100 lpm, o situación que requiere UCI.</span></span>
+        </button>
+        <button class="criterio" data-hestia>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Necesidad de trombólisis o embolectomía</span></span>
+        </button>
+        <button class="criterio" data-hestia>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Hemorragia activa o alto riesgo de sangrado</span></span>
+        </button>
+        <button class="criterio" data-hestia>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Oxígeno &gt; 24 h para mantener SatO₂ &gt; 90 %</span></span>
+        </button>
+        <button class="criterio" data-hestia>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">TEP diagnosticado durante anticoagulación</span></span>
+        </button>
+        <button class="criterio" data-hestia>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Dolor intenso que precisa analgesia IV &gt; 24 h</span></span>
+        </button>
+        <button class="criterio" data-hestia>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Motivo médico o social para ingreso &gt; 24 h</span></span>
+        </button>
+        <button class="criterio" data-hestia>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Aclaramiento de creatinina &lt; 30 mL/min</span></span>
+        </button>
+        <button class="criterio" data-hestia>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Insuficiencia hepática grave</span></span>
+        </button>
+        <button class="criterio" data-hestia>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Embarazo</span></span>
+        </button>
+        <button class="criterio" data-hestia>
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Antecedente de trombocitopenia inducida por heparina (TIH)</span></span>
+        </button>
+
+        <div class="resultado riesgo-bajo" id="hestia-resultado">
+          <p class="puntos">0 criterios</p>
+          <p class="interpretacion">Candidato a tratamiento ambulatorio</p>
+          <p class="detalle">Ningún criterio de exclusión. Valorar también el contexto clínico y social.</p>
+        </div>
+
+        <button class="btn-borrar" id="hestia-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Zondag W, et al. <em>Outpatient treatment in
+          patients with acute pulmonary embolism: the Hestia Study.</em> J Thromb Haemost
+          2011;9(8):1500–1507.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
     </section>
 
     <section class="area" id="hepatico">
@@ -2634,6 +2745,78 @@
     rieteBorrar.addEventListener('click', function () {
       rieteCriterios.forEach(c => c.classList.remove('marcado'));
       actualizarRiete();
+    });
+
+    /* ===================== PE-SARD ===================== */
+    // Hemorragia mayor precoz en TEP agudo (de Winter 2022). Rango 0 a 5.
+    const pesardCriterios = document.querySelectorAll('#pesard [data-pesard-pts]');
+    const pesardResultado = document.getElementById('pesard-resultado');
+    const pesardBorrar = document.getElementById('pesard-borrar');
+
+    function actualizarPesard() {
+      const total = sumarCriterios(pesardCriterios, 'pesardPts');
+
+      let banda, riesgo, detalle;
+      if (total === 0) {
+        banda = 'riesgo-bajo';  riesgo = 'Riesgo bajo';
+        detalle = 'Hemorragia mayor precoz ~0,6–1 % (orientativo).';
+      } else if (total <= 2.5) {
+        banda = 'riesgo-medio'; riesgo = 'Riesgo intermedio';
+        detalle = 'Hemorragia mayor precoz ~1,5 % (orientativo).';
+      } else {
+        banda = 'riesgo-alto';  riesgo = 'Riesgo alto';
+        detalle = 'Hemorragia mayor precoz ~2,5–8,9 % (orientativo).';
+      }
+
+      pesardResultado.className = 'resultado ' + banda;
+      pesardResultado.querySelector('.puntos').textContent = etiquetaPuntos(total);
+      pesardResultado.querySelector('.interpretacion').textContent = riesgo;
+      pesardResultado.querySelector('.detalle').textContent = detalle;
+    }
+
+    pesardCriterios.forEach(function (c) {
+      c.addEventListener('click', function () {
+        c.classList.toggle('marcado');
+        actualizarPesard();
+      });
+    });
+    pesardBorrar.addEventListener('click', function () {
+      pesardCriterios.forEach(c => c.classList.remove('marcado'));
+      actualizarPesard();
+    });
+
+    /* ===================== Hestia ===================== */
+    // Lista de exclusión (no es puntuación): cualquier criterio marcado → no apto
+    // para tratamiento ambulatorio del TEP (Zondag 2011).
+    const hestiaCriterios = document.querySelectorAll('#hestia [data-hestia]');
+    const hestiaResultado = document.getElementById('hestia-resultado');
+    const hestiaBorrar = document.getElementById('hestia-borrar');
+
+    function actualizarHestia() {
+      let n = 0;
+      hestiaCriterios.forEach(c => { if (c.classList.contains('marcado')) n++; });
+
+      hestiaResultado.querySelector('.puntos').textContent = n + (n === 1 ? ' criterio' : ' criterios');
+      if (n === 0) {
+        hestiaResultado.className = 'resultado riesgo-bajo';
+        hestiaResultado.querySelector('.interpretacion').textContent = 'Candidato a tratamiento ambulatorio';
+        hestiaResultado.querySelector('.detalle').textContent = 'Ningún criterio de exclusión. Valorar también el contexto clínico y social.';
+      } else {
+        hestiaResultado.className = 'resultado riesgo-alto';
+        hestiaResultado.querySelector('.interpretacion').textContent = 'No candidato: valorar ingreso';
+        hestiaResultado.querySelector('.detalle').textContent = 'Al menos un criterio de exclusión presente; el manejo ambulatorio no está indicado.';
+      }
+    }
+
+    hestiaCriterios.forEach(function (c) {
+      c.addEventListener('click', function () {
+        c.classList.toggle('marcado');
+        actualizarHestia();
+      });
+    });
+    hestiaBorrar.addEventListener('click', function () {
+      hestiaCriterios.forEach(c => c.classList.remove('marcado'));
+      actualizarHestia();
     });
   </script>
 </body>
