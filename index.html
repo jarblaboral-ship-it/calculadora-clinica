@@ -1068,6 +1068,110 @@
           Esta herramienta es de apoyo y no sustituye el juicio clínico.
         </div>
       </div>
+
+      <!-- ---------- DASH ---------- -->
+      <div class="score" id="dash">
+        <h2>DASH</h2>
+        <p class="subtitulo">Riesgo de recurrencia tras un ETV <strong>no provocado</strong>. Orienta la duración de la anticoagulación. Ojo: un ítem <strong>resta</strong> puntos.</p>
+
+        <button class="criterio" data-dash-pts="2">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">D-dímero anormal</span>
+            <span class="nota-criterio">Medido tras suspender la anticoagulación.</span></span>
+          <span class="puntos-criterio">+2</span>
+        </button>
+        <button class="criterio" data-dash-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Edad ≤ 50 años</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+        <button class="criterio" data-dash-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Sexo masculino</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+        <button class="criterio" data-dash-pts="-2">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Terapia hormonal en el momento del ETV</span>
+            <span class="nota-criterio">Solo en mujeres (anticonceptivos o THS).</span></span>
+          <span class="puntos-criterio">−2</span>
+        </button>
+
+        <div class="resultado riesgo-bajo" id="dash-resultado">
+          <p class="puntos">0 puntos</p>
+          <p class="interpretacion">Riesgo bajo de recurrencia</p>
+          <p class="detalle">Recurrencia ~3,1 %/año. Considerar suspender la anticoagulación.</p>
+        </div>
+
+        <button class="btn-borrar" id="dash-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Tosetto A, et al. <em>Predicting disease
+          recurrence in patients with previous unprovoked venous thromboembolism: a proposed
+          prediction score (DASH).</em> J Thromb Haemost 2012;10(6):1019–1025. Tasas de
+          recurrencia anual orientativas.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
+
+      <!-- ---------- RIETE ---------- -->
+      <div class="score" id="riete">
+        <h2>RIETE</h2>
+        <p class="subtitulo">Riesgo hemorrágico durante la anticoagulación por ETV (hemorragia mayor a 3 meses). Marca los factores presentes.</p>
+
+        <button class="criterio" data-riete-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Edad &gt; 75 años</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+        <button class="criterio" data-riete-pts="2">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Hemorragia mayor reciente</span>
+            <span class="nota-criterio">En el mes previo.</span></span>
+          <span class="puntos-criterio">+2</span>
+        </button>
+        <button class="criterio" data-riete-pts="1.5">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Creatinina &gt; 1,2 mg/dL</span></span>
+          <span class="puntos-criterio">+1,5</span>
+        </button>
+        <button class="criterio" data-riete-pts="1.5">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Anemia</span>
+            <span class="nota-criterio">Hb &lt; 13 g/dL en varón, &lt; 12 g/dL en mujer.</span></span>
+          <span class="puntos-criterio">+1,5</span>
+        </button>
+        <button class="criterio" data-riete-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">Cáncer</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+        <button class="criterio" data-riete-pts="1">
+          <span class="check">✓</span>
+          <span class="texto-criterio"><span class="titulo-criterio">TEP sintomático al diagnóstico</span></span>
+          <span class="puntos-criterio">+1</span>
+        </button>
+
+        <div class="resultado riesgo-bajo" id="riete-resultado">
+          <p class="puntos">0 puntos</p>
+          <p class="interpretacion">Riesgo bajo</p>
+          <p class="detalle">Hemorragia mayor a 3 meses ~0,3 % (orientativo).</p>
+        </div>
+
+        <button class="btn-borrar" id="riete-borrar">Borrar</button>
+
+        <div class="fuente">
+          <span class="etiqueta">Fuente:</span> Ruíz-Giménez N, et al. <em>Predictive variables
+          for major bleeding events in patients presenting with documented acute venous
+          thromboembolism. Findings from the RIETE Registry.</em> Thromb Haemost
+          2008;100(1):26–31. Tasas de hemorragia mayor orientativas.
+        </div>
+        <div class="aviso-score">
+          Esta herramienta es de apoyo y no sustituye el juicio clínico.
+        </div>
+      </div>
     </section>
 
     <section class="area" id="hepatico">
@@ -2384,6 +2488,82 @@
       [bovaTas, bovaFc].forEach(inp => inp.value = '');
       bovaToggles.forEach(t => t.classList.remove('marcado'));
       actualizarBova();
+    });
+
+    /* ===================== DASH ===================== */
+    // Recurrencia tras ETV no provocado (Tosetto 2012). Rango −2 a +4.
+    const dashCriterios = document.querySelectorAll('#dash [data-dash-pts]');
+    const dashResultado = document.getElementById('dash-resultado');
+    const dashBorrar = document.getElementById('dash-borrar');
+
+    function actualizarDash() {
+      const total = sumarCriterios(dashCriterios, 'dashPts');
+
+      let banda, riesgo, detalle;
+      if (total <= 1) {
+        banda = 'riesgo-bajo';  riesgo = 'Riesgo bajo de recurrencia';
+        detalle = 'Recurrencia ~3,1 %/año. Considerar suspender la anticoagulación.';
+      } else if (total === 2) {
+        banda = 'riesgo-medio'; riesgo = 'Riesgo intermedio de recurrencia';
+        detalle = 'Recurrencia ~6,4 %/año. Individualizar la duración.';
+      } else {
+        banda = 'riesgo-alto';  riesgo = 'Riesgo alto de recurrencia';
+        detalle = 'Recurrencia ~12,3 %/año. Considerar anticoagulación indefinida.';
+      }
+
+      dashResultado.className = 'resultado ' + banda;
+      dashResultado.querySelector('.puntos').textContent = etiquetaPuntos(total);
+      dashResultado.querySelector('.interpretacion').textContent = riesgo;
+      dashResultado.querySelector('.detalle').textContent = detalle;
+    }
+
+    dashCriterios.forEach(function (c) {
+      c.addEventListener('click', function () {
+        c.classList.toggle('marcado');
+        actualizarDash();
+      });
+    });
+    dashBorrar.addEventListener('click', function () {
+      dashCriterios.forEach(c => c.classList.remove('marcado'));
+      actualizarDash();
+    });
+
+    /* ===================== RIETE ===================== */
+    // Riesgo hemorrágico bajo anticoagulación por ETV (Ruíz-Giménez 2008). Rango 0 a 8.
+    const rieteCriterios = document.querySelectorAll('#riete [data-riete-pts]');
+    const rieteResultado = document.getElementById('riete-resultado');
+    const rieteBorrar = document.getElementById('riete-borrar');
+
+    function actualizarRiete() {
+      const total = sumarCriterios(rieteCriterios, 'rietePts');
+
+      let banda, riesgo, detalle;
+      if (total === 0) {
+        banda = 'riesgo-bajo';  riesgo = 'Riesgo bajo';
+        detalle = 'Hemorragia mayor a 3 meses ~0,3 % (orientativo).';
+      } else if (total <= 4) {
+        banda = 'riesgo-medio'; riesgo = 'Riesgo intermedio';
+        detalle = 'Hemorragia mayor a 3 meses ~2,6 % (orientativo).';
+      } else {
+        banda = 'riesgo-alto';  riesgo = 'Riesgo alto';
+        detalle = 'Hemorragia mayor a 3 meses ~7,3 % (orientativo).';
+      }
+
+      rieteResultado.className = 'resultado ' + banda;
+      rieteResultado.querySelector('.puntos').textContent = etiquetaPuntos(total);
+      rieteResultado.querySelector('.interpretacion').textContent = riesgo;
+      rieteResultado.querySelector('.detalle').textContent = detalle;
+    }
+
+    rieteCriterios.forEach(function (c) {
+      c.addEventListener('click', function () {
+        c.classList.toggle('marcado');
+        actualizarRiete();
+      });
+    });
+    rieteBorrar.addEventListener('click', function () {
+      rieteCriterios.forEach(c => c.classList.remove('marcado'));
+      actualizarRiete();
     });
   </script>
 </body>
