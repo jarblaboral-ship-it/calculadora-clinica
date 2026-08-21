@@ -98,6 +98,34 @@
     .area { display: none; }      /* solo se muestra el área activa */
     .area.activa { display: block; }
 
+    /* ---------- Sub-pestañas por patología (segundo nivel) ---------- */
+    .subnav {
+      display: flex;
+      overflow-x: auto;
+      gap: 8px;
+      margin: 0 0 16px;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .subnav button {
+      flex: 0 0 auto;
+      border: none;
+      border-bottom: 3px solid transparent;
+      background: none;
+      color: var(--texto-suave);
+      padding: 8px 6px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .subnav button.activa {
+      color: var(--azul);
+      border-bottom-color: var(--azul);
+    }
+    .subarea { display: none; }   /* solo se muestra la patología activa */
+    .subarea.activa { display: block; }
+
     .proximamente {
       background: #fff;
       border: 1px dashed var(--gris-borde);
@@ -354,7 +382,10 @@
   <main>
     <!-- ============ Área: Respiratorio (CURB-65) ============ -->
     <section class="area activa" id="respiratorio">
-      <div class="score">
+      <nav class="subnav">
+        <button class="activa" data-sub="resp-neumonia">Neumonía</button>
+      </nav>
+      <div class="score" data-sub="resp-neumonia">
         <h2>CURB-65</h2>
         <p class="subtitulo">Gravedad de la neumonía adquirida en la comunidad. Marca cada criterio presente (1 punto cada uno).</p>
 
@@ -423,7 +454,7 @@
       </div>
 
       <!-- ---------- Fine / PSI ---------- -->
-      <div class="score" id="psi">
+      <div class="score" data-sub="resp-neumonia" id="psi">
         <h2>Fine / PSI</h2>
         <p class="subtitulo">Pneumonia Severity Index. Estratifica el riesgo en neumonía adquirida en la comunidad (clases I–V). Algoritmo en 2 pasos: con edad ≤ 50 años, sin comorbilidades ni alteraciones en la exploración, el paciente es Clase I sin necesidad de sumar puntos.</p>
 
@@ -594,8 +625,14 @@
 
     <!-- ============ Áreas pendientes (Próximamente) ============ -->
     <section class="area" id="trombosis">
+      <nav class="subnav">
+        <button class="activa" data-sub="tromb-fa">Fibrilación auricular</button>
+        <button data-sub="tromb-tvp">TVP</button>
+        <button data-sub="tromb-tep">TEP</button>
+        <button data-sub="tromb-etv">ETV</button>
+      </nav>
       <!-- ---------- CHA2DS2-VASc ---------- -->
-      <div class="score" id="chadsvasc">
+      <div class="score" data-sub="tromb-fa" id="chadsvasc">
         <h2>CHA₂DS₂-VASc</h2>
         <p class="subtitulo">Riesgo tromboembólico (ictus/embolia) en fibrilación auricular no valvular. Orienta la indicación de anticoagulación.</p>
 
@@ -680,7 +717,7 @@
       </div>
 
       <!-- ---------- Wells para TVP ---------- -->
-      <div class="score" id="wells-tvp">
+      <div class="score" data-sub="tromb-tvp" id="wells-tvp">
         <h2>Wells — TVP</h2>
         <p class="subtitulo">Probabilidad clínica de trombosis venosa profunda. Marca los criterios presentes. Ojo: un ítem <strong>resta</strong> puntos.</p>
 
@@ -767,7 +804,7 @@
       </div>
 
       <!-- ---------- Wells para TEP ---------- -->
-      <div class="score" id="wells-tep">
+      <div class="score" data-sub="tromb-tep" id="wells-tep">
         <h2>Wells — TEP</h2>
         <p class="subtitulo">Probabilidad clínica de tromboembolismo pulmonar. Cada criterio tiene su propio peso.</p>
 
@@ -835,7 +872,7 @@
       </div>
 
       <!-- ---------- Padua Prediction Score ---------- -->
-      <div class="score" id="padua">
+      <div class="score" data-sub="tromb-etv" id="padua">
         <h2>Padua Prediction Score</h2>
         <p class="subtitulo">Riesgo de enfermedad tromboembólica venosa (ETV) en el paciente médico ingresado. Orienta la indicación de tromboprofilaxis. Marca los factores presentes.</p>
 
@@ -930,7 +967,7 @@
       </div>
 
       <!-- ---------- PESI / sPESI ---------- -->
-      <div class="score" id="pesi">
+      <div class="score" data-sub="tromb-tep" id="pesi">
         <h2>PESI / sPESI</h2>
         <p class="subtitulo">Pronóstico del TEP <strong>ya confirmado</strong> (mortalidad a 30 días). Calcula a la vez el PESI original (clases I–V) y el simplificado (sPESI) con los mismos datos.</p>
 
@@ -1023,7 +1060,7 @@
       </div>
 
       <!-- ---------- Bova ---------- -->
-      <div class="score" id="bova">
+      <div class="score" data-sub="tromb-tep" id="bova">
         <h2>Bova</h2>
         <p class="subtitulo">Riesgo de complicaciones a 30 días en el TEP <strong>normotenso (hemodinámicamente estable)</strong>. Introduce constantes y marcadores.</p>
 
@@ -1070,7 +1107,7 @@
       </div>
 
       <!-- ---------- DASH ---------- -->
-      <div class="score" id="dash">
+      <div class="score" data-sub="tromb-etv" id="dash">
         <h2>DASH</h2>
         <p class="subtitulo">Riesgo de recurrencia tras un ETV <strong>no provocado</strong>. Orienta la duración de la anticoagulación. Ojo: un ítem <strong>resta</strong> puntos.</p>
 
@@ -1117,7 +1154,7 @@
       </div>
 
       <!-- ---------- RIETE ---------- -->
-      <div class="score" id="riete">
+      <div class="score" data-sub="tromb-tep" id="riete">
         <h2>RIETE</h2>
         <p class="subtitulo">Riesgo hemorrágico durante la anticoagulación por ETV (hemorragia mayor a 3 meses). Marca los factores presentes.</p>
 
@@ -1175,8 +1212,12 @@
     </section>
 
     <section class="area" id="hepatico">
+      <nav class="subnav">
+        <button class="activa" data-sub="hep-pronostico">Pronóstico</button>
+        <button data-sub="hep-fibrosis">Fibrosis</button>
+      </nav>
       <!-- ---------- MELD 3.0 ---------- -->
-      <div class="score" id="meld3">
+      <div class="score" data-sub="hep-pronostico" id="meld3">
         <h2>MELD 3.0</h2>
         <p class="subtitulo">Model for End-Stage Liver Disease, versión 3.0 (Kim 2021). Estima la mortalidad a 90 días en enfermedad hepática terminal. Introduce los valores.</p>
 
@@ -1240,7 +1281,7 @@
       </div>
 
       <!-- ---------- FIB-4 ---------- -->
-      <div class="score" id="fib4">
+      <div class="score" data-sub="hep-fibrosis" id="fib4">
         <h2>FIB-4</h2>
         <p class="subtitulo">Índice no invasivo de fibrosis hepática. Fórmula: (edad × AST) / (plaquetas × √ALT).</p>
 
@@ -1283,8 +1324,11 @@
     </section>
 
     <section class="area" id="comorbilidad">
+      <nav class="subnav">
+        <button class="activa" data-sub="com-charlson">Comorbilidad</button>
+      </nav>
       <!-- ---------- Índice de Charlson (ajustado por edad) ---------- -->
-      <div class="score" id="charlson">
+      <div class="score" data-sub="com-charlson" id="charlson">
         <h2>Índice de Charlson</h2>
         <p class="subtitulo">Comorbilidad y su peso pronóstico. Versión <strong>ajustada por edad</strong>. Marca las condiciones presentes.</p>
 
@@ -1362,8 +1406,12 @@
     </section>
 
     <section class="area" id="gravedad">
+      <nav class="subnav">
+        <button class="activa" data-sub="grav-deterioro">Deterioro clínico</button>
+        <button data-sub="grav-sepsis">Sepsis / disfunción orgánica</button>
+      </nav>
       <!-- ---------- NEWS2 ---------- -->
-      <div class="score" id="news2">
+      <div class="score" data-sub="grav-deterioro" id="news2">
         <h2>NEWS2</h2>
         <p class="subtitulo">National Early Warning Score 2 (RCP 2017). Alerta precoz de deterioro clínico a partir de las constantes. Introduce los valores medidos.</p>
 
@@ -1441,7 +1489,7 @@
       </div>
 
       <!-- ---------- SOFA ---------- -->
-      <div class="score" id="sofa">
+      <div class="score" data-sub="grav-sepsis" id="sofa">
         <h2>SOFA</h2>
         <p class="subtitulo">Sequential Organ Failure Assessment. Disfunción orgánica (6 sistemas, 0–4 cada uno). Todas las subescalas proceden de Vincent 1996. Introduce los valores.</p>
 
@@ -1548,6 +1596,28 @@
           area.classList.toggle('activa', area.id === destino);
         });
       });
+    });
+
+    /* ============ Sub-pestañas por patología (dentro de cada área) ============ */
+    // Cada tarjeta lleva data-sub; la sub-barra muestra las que coinciden y oculta
+    // el resto. Se inicializa cada área en su primera patología.
+    document.querySelectorAll('.subnav').forEach(function (subnav) {
+      const seccion = subnav.closest('.area');
+      const botones = subnav.querySelectorAll('button');
+
+      function mostrarSub(sub) {
+        botones.forEach(b => b.classList.toggle('activa', b.dataset.sub === sub));
+        seccion.querySelectorAll('.score').forEach(function (card) {
+          card.style.display = (card.dataset.sub === sub) ? '' : 'none';
+        });
+      }
+
+      botones.forEach(function (boton) {
+        boton.addEventListener('click', function () { mostrarSub(boton.dataset.sub); });
+      });
+
+      // Estado inicial: primera patología del área
+      mostrarSub(botones[0].dataset.sub);
     });
 
     /* ===================== CURB-65 ===================== */
